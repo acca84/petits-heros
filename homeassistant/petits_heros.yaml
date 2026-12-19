@@ -1,0 +1,142 @@
+# La Patrouille des Petits Héros — pont Home Assistant
+#
+# À placer dans /config/packages/petits_heros.yaml
+# et à inclure dans configuration.yaml :
+#
+#   homeassistant:
+#     packages: !include_dir_named packages
+#
+# Le secret petits_heros_url pointe vers le serveur de l'add-on.
+# Le temps gagné par bonne réponse (bonusDay, bonusWeek) est envoyé par le
+# serveur avec le temps utilisé : il s'ajoute aux limites du jour et de la
+# semaine, et il compte dans les capteurs et l'alerte ci-dessous.
+
+input_number:
+  petits_heros_daily:
+    name: Petits Héros - minutes par jour
+    min: 0
+    max: 180
+    step: 5
+    initial: 30
+    icon: mdi:timer-sand
+
+sensor:
+  - platform: rest
+    name: Petits Héros - temps du jour
+    unique_id: petits_heros_temps_jour
+    resource: !secret petits_heros_url
+    scan_interval: 120
+    value_template: "{{ (((value_json.get('usage') or {}).get('daySec', 0)) | int(0) / 60) | round(0) }}"
+    unit_of_measurement: min
+    json_attributes:
+      - settings
+      - settingsAt
+      - usage
+      - usageAt
+
+template:
+  - sensor:
+      # Minutes qu'il reste aujourd'hui : limite du jour + temps gagné - temps utilisé.
+      - name: "Petits Héros - temps restant jour"
+        unique_id: petits_heros_temps_restant_jour
+        unit_of_measurement: min
+        icon: mdi:timer-sand
+        availability: >-
+          {% set u = state_attr('sensor.petits_heros_temps_du_jour', 'usage') %}
+          {% set d = state_attr('sensor.petits_heros_temps_du_jour', 'settings') %}
+          {{ u is not none and d is not none and (d.get('daily', 0) | int(0)) > 0 }}
+        state: >-
+          {% set u = state_attr('sensor.petits_heros_temps_du_jour', 'usage') or {} %}
+          {% set d = state_attr('sensor.petits_heros_temps_du_jour', 'settings') or {} %}
+          {% set left = (d.get('daily', 0) | int(0)) * 60
+                        + (u.get('bonusDay', 0) | int(0))
+                        - (u.get('daySec', 0) | int(0)) %}
+          {% if left <= 0 %}0{% else %}{{ (left / 60) | round(0, 'ceil') | int(0) }}{% endif %}
+
+      # Minutes qu'il reste cette semaine : limite de la semaine + temps gagné - temps utilisé.
+      - name: "Petits Héros - temps restant semaine"
+        unique_id: petits_heros_temps_restant_semaine
+        unit_of_measurement: min
+        icon: mdi:calendar-clock
+        availability: >-
+          {% set u = state_attr('sensor.petits_heros_temps_du_jour', 'usage') %}
+          {% set d = state_attr('sensor.petits_heros_temps_du_jour', 'settings') %}
+          {{ u is not none and d is not none and (d.get('weekly', 0) | int(0)) > 0 }}
+        state: >-
+          {% set u = state_attr('sensor.petits_heros_temps_du_jour', 'usage') or {} %}
+          {% set d = state_attr('sensor.petits_heros_temps_du_jour', 'settings') or {} %}
+          {% set left = (d.get('weekly', 0) | int(0)) * 60
+                        + (u.get('bonusWeek', 0) | int(0))
+                        - (u.get('sec', 0) | int(0)) %}
+          {% if left <= 0 %}0{% else %}{{ (left / 60) | round(0, 'ceil') | int(0) }}{% endif %}
+
+  - binary_sensor:
+      # Vrai seulement quand le temps du jour est fini, temps gagné compris.
+      - name: "Petits Héros - temps du jour fini"
+        unique_id: petits_heros_temps_du_jour_fini
+        icon: mdi:timer-off
+        availability: >-
+          {% set u = state_attr('sensor.petits_heros_temps_du_jour', 'usage') %}
+          {% set d = state_attr('sensor.petits_heros_temps_du_jour', 'settings') %}
+          {{ u is not none and d is not none and (d.get('daily', 0) | int(0)) > 0 }}
+        state: >-
+          {% set u = state_attr('sensor.petits_heros_temps_du_jour', 'usage') or {} %}
+          {% set d = state_attr('sensor.petits_heros_temps_du_jour', 'settings') or {} %}
+          {{ (u.get('daySec', 0) | int(0)) >= (d.get('daily', 0) | int(0)) * 60
+             + (u.get('bonusDay', 0) | int(0)) }}
+
+rest_command:
+  # Envoie la limite du jour choisie dans Home Assistant vers les téléphones.
+  petits_heros_push_daily:
+    url: !secret petits_heros_url
+    method: PATCH
+    content_type: "application/json"
+    payload: >-
+      {% set s = state_attr('sensor.petits_heros_temps_du_jour', 'settings') or {} %}
+      {{ {'settings': {'on': s.get('on', true),
+                       'daily': states('input_number.petits_heros_daily') | int(30),
+                       'weekly': s.get('weekly', 0) | int(0),
+                       'rewardSec': s.get('rewardSec', 60) | int(60),
+                       'pauseSec': s.get('pauseSec', 60) | int(60),
+                       'playCost': s.get('playCost', 20) | int(20),
+                       'traceCover': s.get('traceCover', 0.9),
+                       'traceZones': s.get('traceZones', 0.9),
+                       'windows': s.get('windows', [])},
+          'settingsAt': (now().timestamp() * 1000) | int} | tojson }}
+
+automation:
+  # Parent : un changement de limite dans Home Assistant part vers les téléphones.
+  - id: petits_heros_push_limite
+    alias: "Petits Héros : envoyer la limite du jour"
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: input_number.petits_heros_daily
+    action:
+      - delay: "00:00:02"
+      - service: rest_command.petits_heros_push_daily
+
+  # Alerte quand le temps du jour est atteint, temps gagné compris.
+  - id: petits_heros_temps_fini
+    alias: "Petits Héros : temps du jour fini"
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.petits_heros_temps_du_jour_fini
+        from: "off"
+        to: "on"
+    action:
+      - service: persistent_notification.create
+        data:
+          title: Petits Héros
+          message: >-
+            {% set u = state_attr('sensor.petits_heros_temps_du_jour', 'usage') or {} %}
+            {% set d = state_attr('sensor.petits_heros_temps_du_jour', 'settings') or {} %}
+            {% set bonus = u.get('bonusDay', 0) | int(0) %}
+            {% set used = (u.get('daySec', 0) | int(0) / 60) | round(0) | int(0) %}
+            {% set gain = (bonus / 60) | round(0) | int(0) %}
+            Le temps du jour est fini : {{ used }} min utilisées{% if gain > 0 %},
+            dont {{ gain }} min gagnées{% endif %}.
+            Temps total du jour : {{ (d.get('daily', 0) | int(0)) + gain }} min.
+      # Pour une alerte sur le téléphone du parent, remplace la notification
+      # ci-dessus par :  service: notify.mobile_app_<ton_telephone>

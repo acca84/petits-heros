@@ -1,0 +1,12 @@
+{
+  "name": "petits-heros",
+  "version": "1.0.0",
+  "private": true,
+  "description": "La Patrouille des Petits Héros — jeux éducatifs et petit serveur de réglages parentaux",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

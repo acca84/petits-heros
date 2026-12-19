@@ -1,0 +1,11 @@
+Place ici tes propres images de héros (PNG carré, fond transparent).
+Un fichier remplace automatiquement le chiot dessiné.
+
+Noms attendus :
+  lettres.png    jeu "Les lettres"
+  syllabes.png   jeu "Les syllabes"
+  ecrire.png     jeu "Ecrire"
+  compter.png    jeu "Compter"
+  calcul.png     jeu "Calculer"
+
+Utilise seulement des images que tu as le droit d'utiliser.

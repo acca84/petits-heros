@@ -1,0 +1,50 @@
+/* =====================================================================
+   Les questions — lire la question, regarder l'image, choisir le mot
+   ===================================================================== */
+
+.q-picture{
+  width:100%;
+  display:flex;
+  justify-content:center;
+}
+
+/* l'image : un dessin en SVG, ou une photo venue du serveur */
+.q-scene{
+  position:relative;
+  width:100%;
+  max-width:360px;
+  aspect-ratio:320/210;
+  border-radius:20px;
+  overflow:hidden;
+  background:#f4fbff;
+  box-shadow:inset 0 0 0 3px #dceefb;
+}
+.q-scene svg{display:block;width:100%;height:100%}
+.q-photo{display:block;width:100%;border-radius:20px;box-shadow:0 4px 14px rgba(23,50,74,.12)}
+
+/* ce qu'il y a à côté et dedans, posé sur le dessin */
+.q-side{
+  position:absolute;
+  font-size:1.9rem;
+  line-height:1;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 2px 3px rgba(23,50,74,.2));
+}
+.q-inside{
+  position:absolute;
+  font-size:1.2rem;
+  line-height:1;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 1px 2px rgba(23,50,74,.25));
+}
+
+/* les réponses sont des mots : ils doivent tenir sur deux lignes */
+.opt.word.wrap{font-size:1.15rem;line-height:1.15;text-align:center}
+
+/* l'image s'adapte à la hauteur de l'écran pour éviter de faire défiler */
+.q-scene{width:min(100%, 360px, max(170px, calc((var(--vh) - 400px) * 320 / 210)))}
+.opt.word.wrap{font-size:1.05rem;line-height:1.12}
+@media (min-height:900px){
+  .q-scene{width:min(100%, 360px, max(170px, calc((var(--vh) - 535px) * 320 / 210)))}
+  .opt.word.wrap{font-size:1.15rem;line-height:1.15}
+}
