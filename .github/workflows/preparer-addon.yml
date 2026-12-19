@@ -1,0 +1,33 @@
+name: Préparer l'add-on
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preparer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire le dossier de l'add-on
+        run: |
+          bash homeassistant/prepare-addon.sh
+          version=$(sed -n "s/^const GAME_VERSION = '\([^']*\)'.*/\1/p" app.js)
+          if [ -n "$version" ]; then
+            sed -i "s/^version: .*/version: \"$version\"/" homeassistant/petits-heros/config.yaml
+          fi
+      - name: Envoyer les fichiers à GitHub
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "cloud@freebuff.local"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Rien à envoyer."
+            exit 0
+          fi
+          git commit -m "Préparer l'add-on pour Home Assistant [skip ci]"
+          git push
