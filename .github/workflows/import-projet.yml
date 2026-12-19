@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Telecharger le projet
         run: |
-          curl -fsSL -o /tmp/projet.tar.gz "https://compilation-jeux-pp-x6mx39-preview.freebuff.site/import-projet-petits-heros.tar.gz"
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/projet.tar.gz "https://compilation-jeux-pp-x6mx39-preview.freebuff.site/import-projet-petits-heros.tar.gz"
           tar -xzf /tmp/projet.tar.gz -C .
       - name: Enregistrer et envoyer les fichiers
         run: |
