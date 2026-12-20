@@ -1,4 +1,4 @@
-const CACHE = 'petits-heros-v29';
+const CACHE = 'petits-heros-v30';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,8 @@ const FILES = [
   './sorting.css',
   './questions.js',
   './questions.css',
+  './montessori.js',
+  './montessori.css',
   './game2248.js',
   './gamebriques.js',
   './gamefrog.js',

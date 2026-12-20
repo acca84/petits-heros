@@ -5,7 +5,7 @@
    ======================================================================= */
 
 /* Numéro affiché dans l'espace parent. À changer à chaque livraison. */
-const GAME_VERSION = '1.3.4';
+const GAME_VERSION = '1.4.0';
 
 /* ------------------------- héros dessinés ------------------------- */
 /* Chiots de secours originaux (style dessin animé). */
@@ -1444,7 +1444,7 @@ function renderHome() {
         el('span', { class: 'card-emoji', text: g.emoji }),
         el('span', { class: 'card-title', text: g.title }),
         el('span', { class: 'card-desc', text: g.desc }),
-        el('span', { class: 'card-tag', text: g.id === 'ecrire' ? 'ÉCRIRE' : g.id === 'compter' || g.id === 'calcul' ? 'COMPTER' : 'LIRE' }),
+        el('span', { class: 'card-tag', text: g.tag || (g.id === 'ecrire' ? 'ÉCRIRE' : g.id === 'compter' || g.id === 'calcul' ? 'COMPTER' : 'LIRE') }),
         best ? el('span', { class: 'card-best', text: `⭐ ${best}` }) : null
       )
     );

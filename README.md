@@ -11,6 +11,11 @@ L'application marche sur téléphone, sur tablette et sur ordinateur.
 - **Compter** : compter des objets alignés.
 - **Calculer** : additions et soustractions.
 - **Les questions** : répondre à des questions.
+- **Les formes** : trier par couleur, par forme et par taille.
+- **Mon petit œil voit** : écouter le début d'un mot et trouver un mot qui commence par le même son.
+- **Les couleurs** : mélanger deux couleurs et trouver la nouvelle couleur.
+- **Les perles dorées** : compter les barres de dix et les perles seules.
+- **Les suites** : trouver la couleur qui continue une suite.
 - **Jeux surprise** : 2248, Casse-briques et Grenouille. Chaque jeu surprise se paie avec des points gagnés par les bonnes réponses.
 
 ## L'espace parent
@@ -39,7 +44,7 @@ Un cadenas en haut de l'écran ouvre l'espace parent, protégé par un code PIN 
 | `index.html`, `styles.css`, `manifest.webmanifest`, `sw.js` | Page du jeu et application installable |
 | `app.js` | Jeux, accueil, points et mise à jour automatique |
 | `parental.js` | Espace parent, contrôle du temps, code PIN et code de famille |
-| `sorting.js`, `questions.js` | Jeux de tri et « Les questions » |
+| `sorting.js`, `questions.js`, `montessori.js` | Jeu de tri, « Les questions » et jeux inspirés de la Maternelle Montessori |
 | `game2248.js`, `gamebriques.js`, `gamefrog.js` | Jeux surprise |
 | `server.js` | Petit serveur de réglages parentaux (Node.js, sans dépendance) |
 | `content.json` | Liste du contenu des exercices, modifiable par les parents |
