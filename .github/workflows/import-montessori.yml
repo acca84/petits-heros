@@ -1,0 +1,28 @@
+name: Importer Montessori (temporaire)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Telecharger et copier les fichiers
+        run: |
+          curl -fsSL --retry 8 --retry-delay 3 -o /tmp/pp.tar.gz "https://compilation-jeux-pp-x6mx39-preview.freebuff.site/pp-montessori.tar.gz"
+          tar -xzf /tmp/pp.tar.gz -C .
+      - name: Envoyer a GitHub
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "cloud@freebuff.local"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Rien a envoyer."
+            exit 0
+          fi
+          git commit -m "Ajouter les jeux Montessori (version 1.4.0) [skip ci]"
+          git push
