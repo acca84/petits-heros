@@ -16,7 +16,7 @@ L'application marche sur téléphone, sur tablette et sur ordinateur.
 - **Les couleurs** : mélanger deux couleurs et trouver la nouvelle couleur.
 - **Les perles dorées** : compter les barres de dix et les perles seules.
 - **Les suites** : trouver la couleur qui continue une suite.
-- **Jeux surprise** : 2248, Casse-briques, Grenouille et Le tour du monde (cartes Google Maps). Chaque jeu surprise se paie avec des points gagnés par les bonnes réponses.
+- **Jeux surprise** : 2248, Casse-briques, Grenouille et Google Maps (la carte pour chercher un lieu et se repérer, sans questions ni score). Chaque jeu surprise se paie avec des points gagnés par les bonnes réponses.
 
 ## L'espace parent
 
@@ -45,7 +45,7 @@ Un cadenas en haut de l'écran ouvre l'espace parent, protégé par un code PIN 
 | `app.js` | Jeux, accueil, points et mise à jour automatique |
 | `parental.js` | Espace parent, contrôle du temps, code PIN et code de famille |
 | `sorting.js`, `questions.js`, `montessori.js` | Jeu de tri, « Les questions » et jeux inspirés de la Maternelle Montessori |
-| `game2248.js`, `gamebriques.js`, `gamefrog.js`, `gamemaps.js`, `gamemaps.css` | Jeux surprise (dont Le tour du monde avec Google Maps) |
+| `game2248.js`, `gamebriques.js`, `gamefrog.js`, `gamemaps.js`, `gamemaps.css` | Jeux surprise (dont Google Maps, la carte façon GPS) |
 | `server.js` | Petit serveur de réglages parentaux (Node.js, sans dépendance) |
 | `content.json` | Liste du contenu des exercices, modifiable par les parents |
 | `icones/`, `images/` | Icônes et dessins |
@@ -70,5 +70,5 @@ bash homeassistant/prepare-addon.sh  # prépare le dossier de l'add-on
 ## Limites
 
 - Le serveur est prévu pour le réseau de la maison (HTTP).
-- Le jeu surprise « Le tour du monde » a besoin d'Internet pour afficher les cartes Google Maps. Sans Internet, un message le signale et l'enfant peut passer.
+- Google Maps (jeu surprise) a besoin d'Internet pour afficher la carte. Sans Internet, un message le signale.
 - Le code de famille sert de mot de passe : ne le partage pas.

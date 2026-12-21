@@ -5,7 +5,7 @@
    ======================================================================= */
 
 /* Numéro affiché dans l'espace parent. À changer à chaque livraison. */
-const GAME_VERSION = '1.5.0';
+const GAME_VERSION = '1.6.0';
 
 /* ------------------------- héros dessinés ------------------------- */
 /* Chiots de secours originaux (style dessin animé). */

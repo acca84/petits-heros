@@ -1,4 +1,4 @@
-const CACHE = 'petits-heros-v31';
+const CACHE = 'petits-heros-v32';
 const FILES = [
   './',
   './index.html',
