@@ -1,7 +1,19 @@
 /* =====================================================================
-   Google Maps — la carte, comme un GPS
+   Google Maps — la carte, l'itinéraire et le GPS
    ===================================================================== */
 
+.gm-search[hidden],
+.gm-route[hidden],
+.gm-modes[hidden],
+.gm-gps-btn[hidden],
+#gameFooter .btn[hidden]{display:none}
+
+.gm-tabs{
+  width:100%;
+  max-width:420px;
+}
+
+/* ---------- carte : chercher un lieu ---------- */
 .gm-search{
   display:flex;
   gap:.4rem;
@@ -27,11 +39,64 @@
 .gm-input:focus{outline:0;box-shadow:0 4px 0 #cfe0ef, inset 0 0 0 3px #9cc4e2}
 .gm-input::placeholder{color:#7b96ad;font-weight:600}
 .gm-search .btn{flex:none}
+
+/* ---------- itinéraire : départ, arrivée, transport ---------- */
+.gm-route{
+  display:flex;
+  flex-direction:column;
+  gap:.4rem;
+  width:100%;
+  max-width:560px;
+}
+.gm-row{
+  display:flex;
+  gap:.4rem;
+  width:100%;
+}
+.gm-row .gm-input{flex:1}
+.gm-row .btn{flex:none}
+.gm-modes{
+  display:flex;
+  gap:.3rem;
+  justify-content:center;
+  flex-wrap:nowrap;
+  width:100%;
+  max-width:560px;
+}
+.gm-mode{
+  flex:1 1 0;
+  max-width:130px;
+  min-width:0;
+  font:inherit;
+  font-size:.72rem;
+  font-weight:800;
+  line-height:1.1;
+  white-space:nowrap;
+  border:0;
+  cursor:pointer;
+  border-radius:999px;
+  padding:.3rem .2rem;
+  min-height:34px;
+  background:#eef7ff;
+  color:#24527a;
+  box-shadow:0 3px 0 #cfe4f6;
+}
+.gm-mode.on{
+  background:#fff;
+  color:var(--ink);
+  box-shadow:0 3px 0 #cfe0ef, inset 0 0 0 2px #9cc4e2;
+}
+.gm-gps-btn{
+  align-self:center;
+  text-decoration:none;
+}
+
+/* ---------- carte Google Maps ---------- */
 .gm-map-wrap{
   position:relative;
   width:100%;
   max-width:760px;
-  height:clamp(190px, calc(var(--vh) - 330px), 72vh);
+  height:clamp(180px, calc(var(--vh) - 380px), 68vh);
   border-radius:18px;
   overflow:hidden;
   background:#e6f0f8;

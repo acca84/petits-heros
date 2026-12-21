@@ -16,7 +16,7 @@ L'application marche sur téléphone, sur tablette et sur ordinateur.
 - **Les couleurs** : mélanger deux couleurs et trouver la nouvelle couleur.
 - **Les perles dorées** : compter les barres de dix et les perles seules.
 - **Les suites** : trouver la couleur qui continue une suite.
-- **Jeux surprise** : 2248, Casse-briques, Grenouille et Google Maps (la carte pour chercher un lieu et se repérer, sans questions ni score). Chaque jeu surprise se paie avec des points gagnés par les bonnes réponses.
+- **Jeux surprise** : 2248, Casse-briques, Grenouille et Google Maps (carte, recherche d'itinéraire en voiture, à pied, à vélo ou en transport, et bouton pour lancer le GPS de Google Maps ; sans questions ni score). Chaque jeu surprise se paie avec des points gagnés par les bonnes réponses.
 
 ## L'espace parent
 
@@ -70,5 +70,5 @@ bash homeassistant/prepare-addon.sh  # prépare le dossier de l'add-on
 ## Limites
 
 - Le serveur est prévu pour le réseau de la maison (HTTP).
-- Google Maps (jeu surprise) a besoin d'Internet pour afficher la carte. Sans Internet, un message le signale.
+- Google Maps (jeu surprise) a besoin d'Internet pour la carte, les itinéraires et le GPS. Sans Internet, un message le signale. Le bouton « Lancer le GPS » ouvre Google Maps dans un nouvel onglet (ou l'application Google Maps) pour le guidage à la voix ; si FreeKiosk bloque les liens externes, il faut les autoriser dans ses réglages.
 - Le code de famille sert de mot de passe : ne le partage pas.
