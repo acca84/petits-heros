@@ -1,4 +1,4 @@
-const CACHE = 'petits-heros-v30';
+const CACHE = 'petits-heros-v31';
 const FILES = [
   './',
   './index.html',
@@ -14,6 +14,8 @@ const FILES = [
   './game2248.js',
   './gamebriques.js',
   './gamefrog.js',
+  './gamemaps.js',
+  './gamemaps.css',
   './manifest.webmanifest',
   './icones/icon-192.png',
   './icones/icon-512.png',

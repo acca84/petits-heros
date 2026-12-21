@@ -12,7 +12,7 @@ mkdir -p "$dest/game"
 
 for f in index.html styles.css app.js parental.js sorting.js sorting.css \
          questions.js questions.css montessori.js montessori.css \
-         game2248.js gamebriques.js gamefrog.js \
+         game2248.js gamebriques.js gamefrog.js gamemaps.js gamemaps.css \
          manifest.webmanifest sw.js content.json petits-heros.html icones images; do
   if [ -e "../$f" ]; then
     cp -R "../$f" "$dest/game/"
