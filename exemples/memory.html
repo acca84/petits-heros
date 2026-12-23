@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory des animaux</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e9f8ff;font:800 20px system-ui,sans-serif;color:#17324a;user-select:none;-webkit-user-select:none}
+#grille{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:10px;width:92vmin;max-width:520px;margin-top:12px}
+button{font:inherit;font-size:38px;height:19vmin;max-height:104px;border:0;border-radius:18px;background:#3f9bff;color:transparent;box-shadow:0 5px 0 #2374cf}
+button.vu{background:#fff;color:inherit;box-shadow:0 5px 0 #cfe0ef}
+button.ok{background:#dcfbea}
+</style>
+</head>
+<body>
+<div id="info">Retrouve les paires !</div>
+<div id="grille"></div>
+<script>
+// Exemple de jeu à ajouter depuis l'addon. Messages compris par « Petits Héros » :
+//   point : bonne réponse (jeu éducatif)       erreur : mauvaise réponse
+//   parler, texte : lit une phrase             fin, score, total : partie finie
+//   quitter : retour à l'accueil
+function dire(message) { parent.postMessage(message, '*'); }
+var grille = document.getElementById('grille'), info = document.getElementById('info');
+var ouvertes = [], trouvees = 0, coups = 0;
+
+function nouvelle() {
+  var a = ['🐶', '🐱', '🐰', '🦊', '🐻', '🐸'];
+  a = a.concat(a);
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  grille.innerHTML = ''; ouvertes = []; trouvees = 0; coups = 0;
+  a.forEach(function (x) {
+    var b = document.createElement('button');
+    b.textContent = x;
+    b.onclick = function () { toucher(b); };
+    grille.appendChild(b);
+  });
+  dire({ petitsHeros: 'parler', texte: 'Retrouve les paires d’animaux.' });
+}
+function toucher(b) {
+  if (ouvertes.length === 2 || b.className) return;
+  b.className = 'vu';
+  ouvertes.push(b);
+  if (ouvertes.length < 2) return;
+  coups++;
+  var x = ouvertes[0], y = ouvertes[1];
+  if (x.textContent === y.textContent) {
+    x.className = y.className = 'vu ok';
+    ouvertes = [];
+    trouvees++;
+    dire({ petitsHeros: 'point' });
+    info.textContent = trouvees + ' paire' + (trouvees > 1 ? 's' : '') + ' sur 6';
+    if (trouvees === 6) {
+      info.textContent = 'Bravo, en ' + coups + ' coups !';
+      setTimeout(function () { dire({ petitsHeros: 'fin', score: Math.max(1, 5 - Math.floor(Math.max(0, coups - 8) / 3)), total: 5 }); }, 1800);
+      setTimeout(nouvelle, 4000);
+    }
+  } else {
+    setTimeout(function () { x.className = y.className = ''; ouvertes = []; }, 900);
+  }
+}
+nouvelle();
+</script>
+</body>
+</html>

@@ -375,7 +375,6 @@ const gameMaps = {
   }
 };
 
-HEROES['carte'] = { cap: '#4285f4', scarf: '#2b6fd6' };
 
 FUN_GAMES.push(gameMaps);
 renderHome();

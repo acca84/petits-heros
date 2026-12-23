@@ -253,7 +253,6 @@ const game2248 = {
   }
 };
 
-HEROES['2248'] = { cap: '#2bb3c0', scarf: '#178a95' };
 
 FUN_GAMES.push(game2248);
 renderHome();

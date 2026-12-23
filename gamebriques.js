@@ -341,7 +341,6 @@ const gameBriques = {
   }
 };
 
-HEROES['briques'] = { cap: '#ff8a3d', scarf: '#d96a1f' };
 
 FUN_GAMES.push(gameBriques);
 renderHome();

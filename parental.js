@@ -353,6 +353,9 @@ function normalizeServer(raw) {
   } catch (e) { return ''; }
 }
 
+/* dans l'application Android, l'adresse est gardée par l'application */
+if (NATIVE) sync.serverUrl = '';
+const shownServer = () => (NATIVE ? NATIVE.call('getServer') || '' : sync.serverUrl);
 const serverBase = () => (sync.serverUrl || '').replace(/\/+$/, '');
 const isLocalPage = () => /^file:|^content:/.test(location.protocol);
 const apiUrl = (pathname) => (serverBase() ? serverBase() + pathname : '.' + pathname);
@@ -362,8 +365,9 @@ const canGetContent = () => !!serverBase() || !isLocalPage();
 function saveServer(raw) {
   const url = normalizeServer(raw);
   if (String(raw || '').trim() && !url) return false;
-  if (url !== sync.serverUrl) sync.appliedAt = 0;
-  sync.serverUrl = url;
+  if (url !== shownServer()) sync.appliedAt = 0;
+  if (NATIVE) NATIVE.call('setServer', { url });
+  else sync.serverUrl = url;
   sync.status = 'idle';
   saveSync();
   return true;
@@ -376,7 +380,7 @@ async function testServer() {
     if (isParentOpen()) renderParent();
     return false;
   }
-  const where = serverBase() || location.origin;
+  const where = shownServer() || (NATIVE ? 'adresse à remplir' : location.origin);
   try {
     await apiFetch(apiUrl('/api/ping'));
     sync.status = 'ok';
@@ -411,7 +415,7 @@ async function apiFetch(pathname, opts) {
      (aucune demande d'autorisation préalable) depuis la copie sur la tablette */
   o.headers = Object.assign({}, o.headers);
   if (o.body) o.headers['Content-Type'] = 'application/json';
-  const res = await fetch(pathname, o);
+  const res = NATIVE ? await NATIVE.fetch(pathname, o) : await fetch(pathname, o);
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
@@ -636,7 +640,9 @@ async function pullContent(manual) {
   }
   contentBusy = true;
   try {
-    const res = await fetch(apiUrl('/content.json'), { cache: 'no-store' });
+    const res = NATIVE
+      ? await NATIVE.fetch(apiUrl('/content.json'), {})
+      : await fetch(apiUrl('/content.json'), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const pack = cleanContent(await res.json());
     if (!pack) throw new Error('contenu illisible');
@@ -713,6 +719,8 @@ const isParentOpen = () => $('#screen-parent').classList.contains('is-active');
 /* ----------------------------- code PIN ----------------------------- */
 
 let pinSubmit = null;
+let pinErrors = 0;        // cinq erreurs : une minute d'attente
+let pinWaitUntil = 0;
 
 function openPin(title, msg, onSubmit) {
   $('#pinTitle').textContent = title;
@@ -746,10 +754,18 @@ function submitPin() {
 function requirePin(then) {
   if (!settings.pin) { then(); return; }
   openPin('Espace parent', 'Entre ton code à 4 chiffres.', (v) => {
-    if (hashPin(v) !== settings.pin) {
-      $('#pinError').textContent = 'Code incorrect.';
+    if (Date.now() < pinWaitUntil) {
+      $('#pinError').textContent = `Trop d’essais. Attends ${Math.ceil((pinWaitUntil - Date.now()) / 1000)} s.`;
       return false;
     }
+    if (hashPin(v) !== settings.pin) {
+      pinErrors++;
+      if (pinErrors >= 5) { pinErrors = 0; pinWaitUntil = Date.now() + 60000; }
+      $('#pinError').textContent = 'Code incorrect.';
+      $('#pinInput').value = '';
+      return false;
+    }
+    pinErrors = 0;
     then();
   });
 }
@@ -771,6 +787,7 @@ function createPinFlow(done) {
         }
         settings.pin = hashPin(v2);
         ppSave();
+        if (NATIVE) NATIVE.call('setPin', { hash: settings.pin });
         toast('Code parent enregistré. 🔒');
         done();
       });
@@ -1001,6 +1018,9 @@ function renderParent() {
   /* 3 quater — points pour un jeu surprise */
   box.append(playCostRow(refresh));
 
+  /* 3 quinquies — tablette et applications à débloquer */
+  renderTabletCards(box);
+
   /* 4 — horaires de coupure */
   const rows = settings.windows.map((w, i) => {
     const row = el('div', { class: 'p-time-row' });
@@ -1115,7 +1135,9 @@ function renderParent() {
         onclick: goHome
       }, '✅ Terminé')
     ),
-    el('p', { class: 'p-note', text: 'Le code parent protège cet espace. Si tu l’oublies, il faut effacer les données du site dans Chrome (les étoiles sont effacées aussi).' })
+    el('p', { class: 'p-note', text: NATIVE
+      ? 'Le code parent protège cet espace et le verrouillage. Si tu l’oublies, efface-le depuis l’addon Home Assistant (page « Tablettes »).'
+      : 'Le code parent protège cet espace. Si tu l’oublies, il faut effacer les données du site dans Chrome (les étoiles sont effacées aussi).' })
   ));
 }
 
@@ -1125,13 +1147,13 @@ function serverRow() {
     type: 'url',
     inputmode: 'url',
     autocomplete: 'off',
-    placeholder: 'http://192.168.1.10:3000',
+    placeholder: 'http://192.168.1.10:3100',
     'aria-label': 'Adresse du serveur',
-    value: sync.serverUrl
+    value: shownServer()
   });
   return el('div', {},
     el('div', { class: 'p-label', text: 'Serveur de la maison' }),
-    el('p', { class: 'p-sub', text: 'Adresse de Home Assistant, par exemple http://192.168.1.10:3000. À remplir quand le jeu est copié sur la tablette. Laisse vide si le jeu s’ouvre depuis cette adresse.' }),
+    el('p', { class: 'p-sub', text: 'Adresse de Home Assistant, par exemple http://192.168.1.10:3100. À remplir quand le jeu est copié sur la tablette. Laisse vide si le jeu s’ouvre depuis cette adresse.' }),
     el('div', { class: 'p-join' },
       input,
       el('button', {
@@ -1141,8 +1163,8 @@ function serverRow() {
           const ok = saveServer(input.value);
           renderParent();
           toast(ok
-            ? (sync.serverUrl ? 'Adresse enregistrée : ' + sync.serverUrl : 'Adresse effacée.')
-            : 'Adresse non valide. Exemple : http://192.168.1.10:3000');
+            ? (shownServer() ? 'Adresse enregistrée : ' + shownServer() : 'Adresse effacée.')
+            : 'Adresse non valide. Exemple : http://192.168.1.10:3100');
         }
       }, 'Enregistrer')
     ),
@@ -1153,7 +1175,7 @@ function serverRow() {
         onclick: () => {
           const raw = input.value.trim();
           if (raw && !saveServer(raw)) {
-            toast('Adresse non valide. Exemple : http://192.168.1.10:3000');
+            toast('Adresse non valide. Exemple : http://192.168.1.10:3100');
             return;
           }
           testServer();

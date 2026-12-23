@@ -1,23 +1,16 @@
 #!/usr/bin/env bash
-# Prépare le dossier de l'add-on : copie le serveur et les fichiers du jeu.
+# Prépare l'add-on : fabrique petits-heros.html, le copie dans l'add-on et
+# donne à l'add-on la version du jeu (GAME_VERSION dans app.js).
 # Usage : bash homeassistant/prepare-addon.sh
 set -euo pipefail
 
-cd "$(dirname "$0")"
-dest="petits-heros"
+cd "$(dirname "$0")/.."
+addon="homeassistant/petits-heros"
 
-cp ../server.js "$dest/server.js"
-rm -rf "$dest/game"
-mkdir -p "$dest/game"
+node tools/build-single.js
+cp petits-heros.html "$addon/www/petits-heros.html"
 
-for f in index.html styles.css app.js parental.js sorting.js sorting.css \
-         questions.js questions.css montessori.js montessori.css \
-         game2248.js gamebriques.js gamefrog.js gamemaps.js gamemaps.css \
-         manifest.webmanifest sw.js content.json petits-heros.html icones images; do
-  if [ -e "../$f" ]; then
-    cp -R "../$f" "$dest/game/"
-  fi
-done
+version=$(sed -n "s/^const GAME_VERSION = '\([^']*\)'.*/\1/p" app.js)
+sed -i "s/^version: .*/version: \"$version\"/" "$addon/config.yaml"
 
-echo "Dossier prêt : homeassistant/$dest"
-echo "Copie ce dossier dans /addons de Home Assistant, puis recharge la boutique."
+echo "Add-on prêt : version $version"

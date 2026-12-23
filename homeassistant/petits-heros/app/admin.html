@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petits Héros</title>
+<style>
+:root{--ink:#17324a;--soft:#55708a;--line:#d3e2ee;--bg:#eef6fc;--card:#fff;--blue:#1f69bd;--red:#b8323a;--ok:#1f7a53}
+@media(prefers-color-scheme:dark){:root{--ink:#e8f1f8;--soft:#a5bccf;--line:#33485a;--bg:#13202b;--card:#1c2d3b;--blue:#6fb2f5;--red:#ff8f95;--ok:#6fd6a6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:0 0 4px}
+p{margin:0 0 10px;color:var(--soft)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row .grow{flex:1 1 220px;min-width:0}
+.row small{color:var(--soft);display:block}
+button,.file{font:inherit;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--blue);border-radius:9px;padding:7px 13px;cursor:pointer;display:inline-block}
+button.main{background:var(--blue);color:var(--card);border-color:var(--blue)}
+button.del{color:var(--red)}
+button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=text],select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px;width:100%}
+textarea{font:14px/1.45 ui-monospace,monospace;min-height:220px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+form .wide{grid-column:1/-1}
+label span{display:block;font-size:.88rem;color:var(--soft)}
+.heros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.heros>div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.heros .img{height:84px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:.88rem}
+.heros img{max-width:100%;max-height:84px;border-radius:8px}
+.heros .file,.heros button{font-size:.85rem;padding:4px 9px;margin-top:6px}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:10px;padding:10px 16px;max-width:92vw}
+#msg.bad{background:var(--red)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Petits Héros</h1>
+  <p>Ce que tu changes ici arrive sur la tablette en une à deux minutes, quand l'enfant est sur l'accueil du jeu.</p>
+  <section><h2>Tablettes</h2><div id="tablettes"></div></section>
+  <section>
+    <h2>Jeux ajoutés</h2>
+    <p>Une page .html seule, ou un .zip avec un fichier index.html. Un jeu envoyé avec le même titre remplace l'ancien.</p>
+    <div id="jeux"></div>
+    <form id="ajout">
+      <label><span>Fichier du jeu</span><input type="file" name="fichier" accept=".html,.htm,.zip" required></label>
+      <label><span>Titre</span><input type="text" name="titre" maxlength="40"></label>
+      <label><span>Emoji</span><input type="text" name="emoji" maxlength="8" placeholder="🎮"></label>
+      <label><span>Où le ranger</span><select name="type"><option value="">Selon le jeu</option><option value="surprise">Jeu surprise, ouvert avec des points</option><option value="educatif">Jeu éducatif, qui donne des points</option></select></label>
+      <label class="wide"><span>Description</span><input type="text" name="description" maxlength="120"></label>
+      <div class="wide"><button class="main">Ajouter le jeu</button></div>
+    </form>
+  </section>
+  <section>
+    <h2>Images</h2>
+    <p>Remplace le dessin d'un héros par une image de ton choix (PNG, JPG, WEBP ou GIF). Une image carrée rend mieux.</p>
+    <div class="heros" id="heros"></div>
+    <h2 style="margin-top:20px">Photos pour « Les questions »</h2>
+    <p>Copie le nom affiché dans le champ « image » d'une question, plus bas.</p>
+    <div id="photos"></div>
+    <label class="file">Ajouter une photo<input type="file" accept="image/*" id="photo"></label>
+  </section>
+  <section>
+    <h2>Lettres, mots, objets et questions</h2>
+    <p>Format JSON : « lettres », « mots », « objets », « questions ». Une liste absente garde celle du jeu.</p>
+    <textarea id="contenu" spellcheck="false" aria-label="Contenu du jeu en JSON"></textarea>
+    <p></p><button class="main" id="saveContenu">Enregistrer le contenu</button>
+  </section>
+  <section><h2>Versions</h2><div id="versions"></div></section>
+</main>
+<div id="msg" role="status" hidden></div>
+<script>
+'use strict';
+const HEROS = {lettres:'Les lettres',syllabes:'Les syllabes',ecrire:'Écrire',compter:'Compter',calcul:'Calcul',trier:'Les formes',questions:'Les questions',oeil:"L'œil",couleurs:'Les couleurs',perles:'Les perles',suites:'Les suites'};
+const LOCK = {full:'verrouillage complet',pin:'verrouillage simple',off:'verrouillage arrêté'};
+const CMD = {lock:'verrouiller',unlock:'arrêter le verrouillage',resetPin:'effacer le code parent'};
+const $ = (id) => document.getElementById(id);
+let etat = null, typing = false, timer = 0;
+
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, '');
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  n.append(...kids.filter((k) => k != null));
+  return n;
+}
+function say(text, bad) {
+  const m = $('msg');
+  m.textContent = text; m.className = bad ? 'bad' : ''; m.hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => { m.hidden = true; }, bad ? 9000 : 3500);
+}
+async function api(method, path, body, ok) {
+  try {
+    const res = await fetch('api/' + path, { method, body });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || 'Erreur ' + res.status);
+    if (ok) say(ok);
+    if (method !== 'GET') await load();
+    return d;
+  } catch (e) { say(e.message, true); return null; }
+}
+const enc = encodeURIComponent;
+const send = (method, path, value, ok) => api(method, path, JSON.stringify(value), ok);
+const picker = (label, accept, use) => el('label', { class: 'file' }, label,
+  el('input', { type: 'file', accept, onchange: (e) => { if (e.target.files[0]) use(e.target.files[0]); } }));
+const ago = (t) => {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 2 ? "vue à l'instant" : m < 60 ? `vue il y a ${m} min` : m < 2880 ? `vue il y a ${Math.round(m / 60)} h` : `vue il y a ${Math.round(m / 1440)} jours`;
+};
+
+function draw() {
+  const t = $('tablettes'); t.textContent = '';
+  const tabs = Object.entries(etat.tablettes);
+  if (!tabs.length) t.append(el('p', {}, "Aucune tablette pour l'instant. Dans l'application, indique l'adresse de Home Assistant suivie de :3100."));
+  tabs.forEach(([id, x]) => {
+    const ask = (type, ok) => send('POST', 'tablettes/' + id, { type }, ok);
+    t.append(el('div', { class: 'row' },
+      el('div', { class: 'grow' }, el('strong', {}, x.model || id),
+        el('small', {}, `Android ${x.android}, application v${x.app}, ${LOCK[x.lock] || ''}, ${ago(x.seen)}`),
+        el('small', {}, x.content === etat.hash ? 'Jeu à jour' : 'Mise à jour du jeu en attente'),
+        x.commands.length ? el('small', {}, 'En attente : ' + x.commands.map((c) => CMD[c.type]).join(', ')) : null),
+      x.lock === 'off'
+        ? el('button', { onclick: () => ask('lock', 'Demande envoyée.') }, 'Verrouiller')
+        : el('button', { onclick: () => ask('unlock', 'Demande envoyée.') }, 'Arrêter le verrouillage'),
+      el('button', { onclick: () => confirm('Effacer le code parent de cette tablette ? Tu devras en choisir un nouveau.') && ask('resetPin', 'Demande envoyée.') }, 'Effacer le code parent'),
+      el('button', { class: 'del', onclick: () => api('DELETE', 'tablettes/' + id) }, 'Retirer')));
+  });
+
+  const j = $('jeux'); j.textContent = '';
+  if (!etat.jeux.length) j.append(el('p', {}, 'Aucun jeu ajouté.'));
+  etat.jeux.forEach((g) => j.append(el('div', { class: 'row' },
+    el('div', { class: 'grow' }, el('strong', {}, `${g.emoji} ${g.titre}`),
+      el('small', {}, (g.type === 'educatif' ? 'Jeu éducatif' : 'Jeu surprise') + (g.actif ? '' : ', caché') + (g.description ? '. ' + g.description : ''))),
+    el('button', { onclick: () => send('PATCH', 'jeux/' + g.id, { actif: !g.actif }, g.actif ? 'Jeu caché.' : 'Jeu affiché.') }, g.actif ? 'Cacher' : 'Afficher'),
+    el('button', { onclick: () => send('PATCH', 'jeux/' + g.id, { type: g.type === 'educatif' ? 'surprise' : 'educatif' }, 'Jeu déplacé.') }, g.type === 'educatif' ? 'Mettre en surprise' : 'Mettre en éducatif'),
+    el('button', { class: 'del', onclick: () => confirm(`Supprimer « ${g.titre} » ?`) && api('DELETE', 'jeux/' + g.id, null, 'Jeu supprimé.') }, 'Supprimer'))));
+
+  const h = $('heros'); h.textContent = '';
+  const slot = (kind, id, label, src) => h.append(el('div', {}, el('strong', {}, label),
+    el('div', { class: 'img' }, src ? el('img', { src: 'apercu/' + src + '?' + Date.now(), alt: '' }) : 'image du jeu'),
+    picker(src ? 'Changer' : 'Choisir', 'image/*', (f) => api('PUT', `images/${kind}/${id}`, f, 'Image enregistrée.')),
+    src ? el('button', { class: 'del', onclick: () => api('DELETE', `images/${kind}/${id}`, null, 'Image retirée.') }, 'Retirer') : null));
+  slot('fond', 'fond', "Fond d'écran", etat.images.fond);
+  Object.entries(HEROS).forEach(([id, label]) => slot('heros', id, label, etat.images.heros[id]));
+
+  const p = $('photos'); p.textContent = '';
+  etat.images.photos.forEach((src) => p.append(el('div', { class: 'row' },
+    el('img', { src: 'apercu/' + enc(src).replace(/%2F/g, '/'), alt: '', height: '48' }), el('code', { class: 'grow' }, src),
+    el('button', { class: 'del', onclick: () => api('DELETE', 'images/photos/' + enc(src.split('/').pop()), null, 'Photo retirée.') }, 'Retirer'))));
+
+  if (!typing) $('contenu').value = JSON.stringify(etat.contenu, null, 2);
+
+  const v = $('versions'); v.textContent = '';
+  v.append(
+    el('div', { class: 'row' },
+      el('div', { class: 'grow' }, el('strong', {}, 'Jeu v' + etat.jeu.version), el('small', {}, etat.jeu.source === 'addon' ? "Version livrée avec l'addon" : 'Version que tu as envoyée')),
+      picker('Envoyer un nouveau petits-heros.html', '.html', async (f) => { const d = await api('PUT', 'jeu', f); if (d) say('Jeu v' + d.version + ' enregistré.'); }),
+      etat.jeu.source === 'addon' ? null : el('button', { onclick: () => api('DELETE', 'jeu', null, "Version de l'addon remise.") }, "Revenir à la version de l'addon")),
+    el('div', { class: 'row' },
+      el('div', { class: 'grow' }, el('strong', {}, etat.app ? 'Application Android v' + etat.app.version : 'Application Android absente'),
+        el('small', {}, "S'installe seule si la tablette est en verrouillage complet.")),
+      picker('Envoyer un nouvel APK', '.apk', async (f) => { const d = await api('PUT', 'app', f); if (d) say('Application v' + d.version + ' enregistrée.'); })));
+}
+async function load() { const d = await api('GET', 'etat'); if (d) { etat = d; draw(); } }
+
+$('ajout').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), file = f.get('fichier');
+  const q = new URLSearchParams({ fichier: file.name });
+  ['titre', 'emoji', 'type', 'description'].forEach((k) => q.set(k, f.get(k)));
+  if (await api('PUT', 'jeux?' + q, file, 'Jeu ajouté.')) e.target.reset();
+});
+$('photo').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (f) await api('PUT', 'images/photos/' + enc(f.name), f, 'Photo ajoutée.');
+  e.target.value = '';
+});
+$('contenu').addEventListener('input', () => { typing = true; });
+$('saveContenu').addEventListener('click', async () => {
+  let v;
+  try { v = JSON.parse($('contenu').value || '{}'); } catch (e) { say('JSON illisible : ' + e.message, true); return; }
+  typing = false;
+  if (!await send('PUT', 'contenu', v, 'Contenu enregistré.')) typing = true;
+});
+load();
+setInterval(() => { if (!document.hidden && !document.querySelector('form :focus')) load(); }, 30000);
+</script>
+</body>
+</html>

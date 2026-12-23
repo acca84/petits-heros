@@ -97,6 +97,18 @@
     else fn();
   }
 
+  /* l'application Android range elle-même les versions du jeu */
+  if (window.PPN) {
+    window.__PP_SWAPPED = false;
+    window.ppUpdate = {
+      version: VERSION,
+      copy: function () { return window.PPN.call('contentInfo'); },
+      skipped: function () { return ''; },
+      reset: function () { window.PPN.call('resetContent'); }
+    };
+    return;
+  }
+
   var copy = readCopy();
 
   /* une copie plus récente est sur l'appareil : elle remplace la page */

@@ -11,7 +11,7 @@
    d'origine avec window.ppUpdate.reset(). */
 
 (function () {
-  var VERSION = '1.7.0';
+  var VERSION = '1.8.0';
   var KEY = 'pp_self_v1';      // copie reçue du serveur
   var SKIP = 'pp_self_skip';   // version refusée : on ne la reprend pas
   var BOOT = 'pp_self_boot';   // nombre de remplacements depuis l'ouverture
@@ -99,6 +99,18 @@
   function onReady(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
     else fn();
+  }
+
+  /* l'application Android range elle-même les versions du jeu */
+  if (window.PPN) {
+    window.__PP_SWAPPED = false;
+    window.ppUpdate = {
+      version: VERSION,
+      copy: function () { return window.PPN.call('contentInfo'); },
+      skipped: function () { return ''; },
+      reset: function () { window.PPN.call('resetContent'); }
+    };
+    return;
   }
 
   var copy = readCopy();
@@ -230,7 +242,7 @@ body{
 }
 
 /* ---------- décor ---------- */
-.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.sky{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none;z-index:0}
 .cloud{position:absolute;background:#fff;border-radius:999px;opacity:.72;filter:blur(.2px)}
 .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:999px}
 .c1{width:120px;height:42px;top:9%;left:-10%;animation:drift 46s linear infinite}
@@ -415,13 +427,13 @@ main{position:relative;z-index:1;padding:.45rem .8rem calc(.8rem + var(--safe-b)
 
 /* ---------- écriture ---------- */
 .trace-wrap{
-  position:relative;width:min(100%, 420px, max(170px, calc(var(--vh) - 365px)));aspect-ratio:1/1;
+  position:relative;width:100%;max-width:420px;width:min(100%, 420px, max(170px, calc(var(--vh) - 365px)));aspect-ratio:1/1;
   background:#fff;border-radius:20px;
   box-shadow:inset 0 0 0 3px #e2f0fa, 0 4px 14px rgba(23,50,74,.08);
   overflow:hidden;touch-action:none;
   display:flex;align-items:center;justify-content:center;
 }
-.trace-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.trace-wrap canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none;display:block}
 .trace-info{width:100%;max-width:420px;display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:800;color:#2b5b7f}
 .trace-meter{flex:1;height:12px;border-radius:999px;background:#e4f1fa;overflow:hidden}
 .trace-meter i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#38c98a);transition:width .12s}
@@ -447,7 +459,7 @@ main{position:relative;z-index:1;padding:.45rem .8rem calc(.8rem + var(--safe-b)
   transition:opacity .2s, transform .2s;z-index:40;max-width:90vw;text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
+.confetti{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:35;overflow:hidden}
 .confetti span{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.5s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
 
@@ -524,7 +536,7 @@ main{position:relative;z-index:1;padding:.45rem .8rem calc(.8rem + var(--safe-b)
 /* ---------- écran de blocage ---------- */
 body.is-locked{overflow:hidden}
 .lock{
-  position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;align-items:center;justify-content:center;
   padding:1.4rem;text-align:center;color:#fff;
   background:linear-gradient(#17324a 0%,#24476a 100%);
 }
@@ -548,7 +560,7 @@ body.is-focus-pause{overflow:hidden}
 
 /* ---------- fenêtre du code parent ---------- */
 .modal{
-  position:fixed;inset:0;z-index:70;background:rgba(23,50,74,.65);
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:rgba(23,50,74,.65);
   display:flex;align-items:center;justify-content:center;padding:1.2rem;
   backdrop-filter:blur(3px);
 }
@@ -597,7 +609,7 @@ body.is-focus-pause{overflow:hidden}
 .g2248-wrap{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%}
 .g2248-board{
   position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);
-  gap:.4rem;width:min(100%, 320px, max(180px, calc(var(--vh) - 370px)));aspect-ratio:1/1;padding:.45rem;
+  gap:.4rem;width:100%;max-width:320px;width:min(100%, 320px, max(180px, calc(var(--vh) - 370px)));aspect-ratio:1/1;padding:.45rem;
   border-radius:20px;background:#b9cfe3;touch-action:none;
   box-shadow:inset 0 0 0 3px #d6e9f8, 0 6px 0 #a3bdd4;
   -webkit-user-select:none;user-select:none;
@@ -605,7 +617,7 @@ body.is-focus-pause{overflow:hidden}
 .g2248-cell{border-radius:12px;background:#d5e5f2;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
 .g2248-tile{
   width:100%;height:100%;border-radius:12px;display:flex;align-items:center;justify-content:center;
-  font-weight:900;font-size:clamp(1.1rem,5.2vw,1.9rem);line-height:1;
+  font-weight:900;font-size:1.1rem;font-size:clamp(1.1rem,5.2vw,1.9rem);line-height:1;
   box-shadow:0 3px 0 rgba(23,50,74,.18);
 }
 .g2248-tile.small{font-size:clamp(.8rem,3.8vw,1.35rem)}
@@ -621,7 +633,7 @@ body.is-focus-pause{overflow:hidden}
 .g2248-arrow:active{transform:translateY(4px);box-shadow:none}
 @media (min-width:560px){
   .g2248-wrap{flex-direction:row;justify-content:center;align-items:center;gap:.8rem}
-  .g2248-board{width:min(100%, 320px, max(180px, calc(var(--vh) - 250px)))}
+  .g2248-board{width:100%;max-width:320px;width:min(100%, 320px, max(180px, calc(var(--vh) - 250px)))}
   .g2248-pad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,46px)}
 }
 
@@ -632,8 +644,8 @@ body.is-focus-pause{overflow:hidden}
   display:block;height:auto;border-radius:18px;touch-action:none;
   -webkit-user-select:none;user-select:none;box-shadow:0 6px 0 rgba(23,50,74,.14);
 }
-.gb-canvas{width:min(100%, 360px, max(170px, calc((var(--vh) - 370px) * 360 / 460)))}
-.gf-canvas{width:min(100%, 360px, max(150px, calc((var(--vh) - 380px) * 360 / 486)))}
+.gb-canvas{width:100%;max-width:360px;width:min(100%, 360px, max(170px, calc((var(--vh) - 370px) * 360 / 460)))}
+.gf-canvas{width:100%;max-width:360px;width:min(100%, 360px, max(150px, calc((var(--vh) - 380px) * 360 / 486)))}
 .gb-pad{display:flex;gap:.5rem;justify-content:center}
 .gb-arrow{
   font:inherit;font-size:1.4rem;line-height:1;border:0;border-radius:16px;cursor:pointer;
@@ -655,9 +667,9 @@ body.is-focus-pause{overflow:hidden}
   .gb-wrap,.gf-wrap{flex-direction:row;justify-content:center;align-items:center;gap:.7rem}
   .gb-pad{flex-direction:column;gap:.5rem}
   .gb-arrow{width:58px;height:74px;font-size:1.7rem;border-radius:18px}
-  .gb-canvas{width:min(100%, 360px, max(170px, calc((var(--vh) - 270px) * 360 / 460)))}
+  .gb-canvas{width:100%;max-width:360px;width:min(100%, 360px, max(170px, calc((var(--vh) - 270px) * 360 / 460)))}
   .gf-pad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,46px)}
-  .gf-canvas{width:min(100%, 360px, max(150px, calc((var(--vh) - 270px) * 360 / 486)))}
+  .gf-canvas{width:100%;max-width:360px;width:min(100%, 360px, max(150px, calc((var(--vh) - 270px) * 360 / 486)))}
 }
 
 /* écrans hauts (tablette en portrait, ordinateur) : on reprend les grandes tailles */
@@ -687,22 +699,22 @@ body.is-focus-pause{overflow:hidden}
   .op-sign{font-size:1.8rem}
   .groups .op-sign{font-size:1.6rem}
   .group-q{font-size:1.25rem}
-  .trace-wrap{width:min(100%, 420px, max(170px, calc(var(--vh) - 510px)));border-radius:24px}
+  .trace-wrap{width:100%;max-width:420px;width:min(100%, 420px, max(170px, calc(var(--vh) - 510px)));border-radius:24px}
   .trace-info{font-size:.85rem}
   .tabs button{font-size:.85rem;padding:.45rem .8rem}
   .result-emoji{font-size:4rem}
   .result h2{font-size:1.45rem}
   .g2248-score,.gb-score,.gf-score{font-size:.95rem}
   .g2248-wrap{flex-direction:column;gap:.75rem}
-  .g2248-board{width:min(100%, 320px);gap:.45rem;padding:.5rem;border-radius:22px}
+  .g2248-board{width:100%;max-width:320px;width:min(100%, 320px);gap:.45rem;padding:.5rem;border-radius:22px}
   .g2248-cell,.g2248-tile{border-radius:14px}
   .g2248-pad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:.4rem}
   .g2248-arrow{font-size:1.3rem;border-radius:16px}
   .gb-wrap,.gf-wrap{flex-direction:column;gap:.6rem}
   .gb-pad{flex-direction:row;gap:.6rem}
   .gb-arrow{width:130px;height:52px;font-size:1.5rem;border-radius:16px}
-  .gb-canvas{width:min(100%, 360px, max(170px, calc((var(--vh) - 450px) * 360 / 460)));border-radius:20px}
-  .gf-canvas{width:min(100%, 360px, max(150px, calc((var(--vh) - 510px) * 360 / 486)));border-radius:20px}
+  .gb-canvas{width:100%;max-width:360px;width:min(100%, 360px, max(170px, calc((var(--vh) - 450px) * 360 / 460)));border-radius:20px}
+  .gf-canvas{width:100%;max-width:360px;width:min(100%, 360px, max(150px, calc((var(--vh) - 510px) * 360 / 486)));border-radius:20px}
   .gf-pad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:.4rem}
   .gf-arrow{font-size:1.3rem;border-radius:16px}
 }
@@ -908,10 +920,10 @@ body.is-focus-pause{overflow:hidden}
 .opt.word.wrap{font-size:1.15rem;line-height:1.15;text-align:center}
 
 /* l'image s'adapte à la hauteur de l'écran pour éviter de faire défiler */
-.q-scene{width:min(100%, 360px, max(170px, calc((var(--vh) - 400px) * 320 / 210)))}
+.q-scene{width:100%;max-width:360px;width:min(100%, 360px, max(170px, calc((var(--vh) - 400px) * 320 / 210)))}
 .opt.word.wrap{font-size:1.05rem;line-height:1.12}
 @media (min-height:900px){
-  .q-scene{width:min(100%, 360px, max(170px, calc((var(--vh) - 535px) * 320 / 210)))}
+  .q-scene{width:100%;max-width:360px;width:min(100%, 360px, max(170px, calc((var(--vh) - 535px) * 320 / 210)))}
   .opt.word.wrap{font-size:1.15rem;line-height:1.15}
 }
 
@@ -1123,8 +1135,8 @@ body.is-focus-pause{overflow:hidden}
   width:100%;
 }
 .mont-bead-opt{
-  width:clamp(52px, 16vw, 64px);
-  height:clamp(52px, 16vw, 64px);
+  width:52px;width:clamp(52px, 16vw, 64px);
+  height:52px;height:clamp(52px, 16vw, 64px);
   border:0;
   border-radius:50%;
   cursor:pointer;
@@ -1256,7 +1268,7 @@ body.is-focus-pause{overflow:hidden}
   position:relative;
   width:100%;
   max-width:760px;
-  height:clamp(180px, calc(var(--vh) - 380px), 68vh);
+  height:180px;height:clamp(180px, calc(var(--vh) - 380px), 68vh);
   border-radius:18px;
   overflow:hidden;
   background:#e6f0f8;
@@ -1264,7 +1276,7 @@ body.is-focus-pause{overflow:hidden}
 }
 .gm-frame{
   position:absolute;
-  inset:0;
+  top:0;right:0;bottom:0;left:0;
   width:100%;
   height:100%;
   border:0;
@@ -1273,7 +1285,7 @@ body.is-focus-pause{overflow:hidden}
 }
 .gm-loading{
   position:absolute;
-  inset:0;
+  top:0;right:0;bottom:0;left:0;
   z-index:2;
   display:flex;
   flex-direction:column;
@@ -1300,6 +1312,23 @@ body.is-focus-pause{overflow:hidden}
   line-height:1.2;
 }
 
+.card-top{display:flex;width:100%;align-items:center;justify-content:space-between}
+.card-hero{position:absolute;top:.6rem;right:.7rem;width:62px;height:62px;z-index:1}
+.hero-mini{width:28px;height:28px}
+.card-heroname{font-size:.78rem;font-weight:800;color:#3b5f7c}
+.app-icon{width:52px;height:52px;border-radius:12px;object-fit:contain}
+.app-icon.small{width:32px;height:32px;border-radius:8px}
+.app-name{display:flex;align-items:center}
+.app-name .p-label{margin-left:.5rem}
+.app-list{display:grid;grid-template-columns:repeat(2,1fr);grid-gap:.4rem;margin-top:.6rem;max-height:320px;overflow:auto}
+.app-pick{
+  font:inherit;font-size:.9rem;text-align:left;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;background:#f4fbff;border:2px solid #cfe0ef;border-radius:12px;padding:.4rem .5rem;
+}
+.app-pick span{margin-left:.5rem}
+.ext-frame{width:100%;height:calc(100vh - 190px);height:calc(var(--vh) - 190px);border:0;border-radius:16px;background:#fff}
+.is-native .topbar{backdrop-filter:none;background:rgba(255,255,255,.93)}
+.is-native .gm-gps-btn,.is-native .hint{display:none!important}
 </style>
 </head>
 <body>
@@ -1395,51 +1424,83 @@ if (!window.__PP_SWAPPED) (function () {
    ======================================================================= */
 
 /* Numéro affiché dans l'espace parent. À changer à chaque livraison. */
-const GAME_VERSION = '1.7.0';
+const GAME_VERSION = '1.8.0';
 
 /* ------------------------- héros dessinés ------------------------- */
-/* Chiots de secours originaux (style dessin animé). */
+/* L'équipe des petits héros : des chiots inventés pour ce jeu. Chacun a son
+   nom, son pelage, ses oreilles et son accessoire. Le parent peut remplacer
+   un dessin par une image depuis l'addon Home Assistant. */
 const HEROES = {
-  lettres: { cap: '#3f9bff', scarf: '#2b7fd4' },
-  syllabes: { cap: '#38c98a', scarf: '#249e6b' },
-  ecrire: { cap: '#a06bff', scarf: '#7b45e0' },
-  compter: { cap: '#ffb703', scarf: '#cc8f00' },
-  calcul: { cap: '#ff6b6b', scarf: '#d94b4b' }
+  lettres: { name: 'Plume', fur: '#fdf1de', ear: '#6b4a35', ears: 'longues', hat: 'beret', cap: '#3f9bff', scarf: '#2b7fd4' },
+  syllabes: { name: 'Tambour', fur: '#d9a066', ear: '#a8713c', ears: 'droites', hat: 'casque', cap: '#38c98a', scarf: '#249e6b' },
+  ecrire: { name: 'Gribouille', fur: '#ffffff', ear: '#4a4f5c', ears: 'longues', hat: 'crayon', cap: '#a06bff', scarf: '#7b45e0', patch: '#4a4f5c' },
+  compter: { name: 'Pépin', fur: '#f3c98b', ear: '#c98f45', ears: 'rondes', hat: 'paille', cap: '#ffb703', scarf: '#cc8f00' },
+  calcul: { name: 'Boulon', fur: '#b8c0cc', ear: '#6f7a89', ears: 'droites', hat: 'lunettes', cap: '#ff6b6b', scarf: '#d94b4b' },
+  trier: { name: 'Mosaïque', fur: '#fdf1de', ear: '#d96a1f', ears: 'rondes', hat: 'noeud', cap: '#ff8a3d', scarf: '#d96a1f', patch: '#e9a56b' },
+  questions: { name: 'Filou', fur: '#8a6248', ear: '#5e3f2c', ears: 'longues', hat: 'lunettes', cap: '#2bb3c0', scarf: '#178a95' },
+  oeil: { name: 'Mirette', fur: '#ffffff', ear: '#e6b8cf', ears: 'droites', hat: 'noeud', cap: '#e056a0', scarf: '#b93c80' },
+  couleurs: { name: 'Palette', fur: '#fdf1de', ear: '#3a3a44', ears: 'rondes', hat: 'beret', cap: '#4dd0e1', scarf: '#26a8ba', patch: '#3a3a44' },
+  perles: { name: 'Bulle', fur: '#c9dcee', ear: '#7f9fbd', ears: 'longues', hat: 'fleur', cap: '#d9a400', scarf: '#a87c00' },
+  suites: { name: 'Boussole', fur: '#d9a066', ear: '#6b4a35', ears: 'longues', hat: 'casque', cap: '#7e57c2', scarf: '#5e3a9e' }
+};
+/* les autres jeux prennent un héros au hasard, toujours le même */
+const heroFor = (id) => HEROES[id] || Object.values(HEROES)[
+  Array.from(String(id)).reduce((n, c) => n + c.charCodeAt(0), 0) % Object.keys(HEROES).length];
+
+const HERO_EARS = {
+  longues: (c) => `<ellipse cx="24" cy="62" rx="13" ry="28" fill="${c}" transform="rotate(16 24 62)"/><ellipse cx="96" cy="62" rx="13" ry="28" fill="${c}" transform="rotate(-16 96 62)"/>`,
+  droites: (c) => `<path d="M24 48 L20 8 L52 28 Z" fill="${c}"/><path d="M96 48 L100 8 L68 28 Z" fill="${c}"/>`,
+  rondes: (c) => `<circle cx="27" cy="32" r="16" fill="${c}"/><circle cx="93" cy="32" r="16" fill="${c}"/>`
+};
+
+const HERO_HATS = {
+  beret: (c) => `<ellipse cx="54" cy="24" rx="34" ry="13" fill="${c}" transform="rotate(-8 54 24)"/><circle cx="50" cy="9" r="4" fill="${c}"/>`,
+  casque: (c) => `<path d="M20 52 Q22 12 60 12 Q98 12 100 52" stroke="${c}" stroke-width="7" fill="none"/><rect x="12" y="48" width="14" height="24" rx="7" fill="${c}"/><rect x="94" y="48" width="14" height="24" rx="7" fill="${c}"/>`,
+  crayon: (c) => `<g transform="rotate(24 92 34)"><rect x="86" y="10" width="11" height="38" rx="2" fill="${c}"/><path d="M86 48 L97 48 L91.5 58 Z" fill="#f7e4c9"/><rect x="86" y="8" width="11" height="6" rx="2" fill="#ff9eb5"/></g>`,
+  paille: (c) => `<ellipse cx="60" cy="30" rx="46" ry="8" fill="${c}"/><path d="M36 29 Q38 8 60 8 Q82 8 84 29 Z" fill="${c}"/><rect x="36" y="22" width="48" height="6" fill="#ffffff" opacity=".7"/>`,
+  lunettes: (c) => `<g fill="#e8f7ff" stroke="${c}" stroke-width="5"><circle cx="45" cy="30" r="11"/><circle cx="75" cy="30" r="11"/></g><path d="M56 30 H64 M34 30 L22 36 M86 30 L98 36" stroke="${c}" stroke-width="5"/>`,
+  noeud: (c) => `<path d="M60 20 L38 8 L38 32 Z M60 20 L82 8 L82 32 Z" fill="${c}"/><circle cx="60" cy="20" r="6" fill="${c}" stroke="#ffffff" stroke-width="2"/>`,
+  fleur: (c) => `<g fill="${c}"><circle cx="84" cy="18" r="7"/><circle cx="94" cy="25" r="7"/><circle cx="90" cy="36" r="7"/><circle cx="78" cy="36" r="7"/><circle cx="74" cy="25" r="7"/></g><circle cx="84" cy="28" r="6" fill="#ffffff"/>`
 };
 
 function heroSVG(id) {
-  const h = HEROES[id] || HEROES.lettres;
-  return `<svg class="hero-svg" viewBox="0 0 120 120" role="img" aria-label="Chiot de la patrouille">
-    <ellipse cx="25" cy="58" rx="14" ry="27" fill="#6b4a35" transform="rotate(16 25 58)"/>
-    <ellipse cx="95" cy="58" rx="14" ry="27" fill="#6b4a35" transform="rotate(-16 95 58)"/>
-    <circle cx="60" cy="60" r="40" fill="#fdf1de"/>
-    <ellipse cx="60" cy="80" rx="25" ry="18" fill="#f7e4c9"/>
-    <circle cx="46" cy="60" r="6" fill="#22313f"/>
-    <circle cx="74" cy="60" r="6" fill="#22313f"/>
-    <circle cx="48" cy="58" r="2.2" fill="#ffffff"/>
-    <circle cx="76" cy="58" r="2.2" fill="#ffffff"/>
-    <ellipse cx="60" cy="72" rx="7.5" ry="5.5" fill="#22313f"/>
-    <path d="M51 82 Q60 91 69 82" stroke="#22313f" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M22 42 Q26 8 60 8 Q94 8 98 42 Q60 34 22 42 Z" fill="${h.cap}"/>
-    <ellipse cx="60" cy="42" rx="45" ry="9" fill="${h.cap}"/>
-    <ellipse cx="60" cy="42" rx="45" ry="9" fill="#000000" opacity=".12"/>
-    <circle cx="60" cy="24" r="8" fill="#ffd84d"/>
-    <circle cx="60" cy="24" r="3.2" fill="${h.cap}"/>
-    <path d="M32 96 Q60 110 88 96" stroke="${h.scarf}" stroke-width="10" fill="none" stroke-linecap="round"/>
+  const h = heroFor(id);
+  return `<svg class="hero-svg" viewBox="0 0 120 120" role="img" aria-label="${h.name}">
+    ${h.ears === 'longues' ? '' : HERO_EARS[h.ears](h.ear)}
+    <circle cx="60" cy="62" r="40" fill="${h.fur}" stroke="rgba(23,50,74,.18)" stroke-width="2"/>
+    ${h.patch ? `<ellipse cx="76" cy="58" rx="15" ry="18" fill="${h.patch}" opacity=".85"/>` : ''}
+    ${h.ears === 'longues' ? HERO_EARS.longues(h.ear) : ''}
+    <ellipse cx="60" cy="80" rx="24" ry="16" fill="#ffffff" opacity=".75"/>
+    <circle cx="45" cy="60" r="6.5" fill="#22313f"/><circle cx="75" cy="60" r="6.5" fill="#22313f"/>
+    <circle cx="47" cy="58" r="2.4" fill="#ffffff"/><circle cx="77" cy="58" r="2.4" fill="#ffffff"/>
+    <ellipse cx="60" cy="73" rx="7" ry="5" fill="#22313f"/>
+    <path d="M50 82 Q55 88 60 82 Q65 88 70 82" stroke="#22313f" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${HERO_HATS[h.hat](h.cap)}
+    <path d="M32 98 Q60 112 88 98" stroke="${h.scarf}" stroke-width="10" fill="none" stroke-linecap="round"/>
   </svg>`;
 }
 
+/* images choisies par le parent : { <jeu>: 'images/heros/<jeu>.png' } */
+let HERO_IMAGES = {};
+
 function heroEl(id, cls = 'mascot hero') {
   const box = el('div', { class: cls });
-  box.innerHTML = heroSVG(id);
-  // une image perso remplace le dessin : images/heros/<jeu>.png
-  fetch('images/heros/' + id + '.png', { method: 'HEAD' }).then((r) => {
-    if (!r.ok) return;
-    box.innerHTML = '';
-    box.append(el('img', { class: 'hero-img', alt: '', src: 'images/heros/' + id + '.png' }));
-  }).catch(() => {});
+  if (HERO_IMAGES[id]) {
+    box.append(el('img', {
+      class: 'hero-img',
+      alt: '',
+      src: HERO_IMAGES[id],
+      onerror: () => { box.innerHTML = heroSVG(id); }
+    }));
+  } else {
+    box.innerHTML = heroSVG(id);
+  }
   return box;
 }
+
+
+/* application Android (absente dans un navigateur) */
+const NATIVE = window.PPN || null;
 
 /* ----------------------------- outils ----------------------------- */
 
@@ -1798,6 +1859,7 @@ function goHome() {
       toast('Tes points sont rendus 🎟️');
     }
   }
+  if (activeGame && typeof activeGame.stop === 'function') activeGame.stop();
   paidSession = null;
   activeGame = null;
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('is-active'));
@@ -1815,7 +1877,8 @@ function openGame(game) {
   $('#screen-home').classList.remove('is-active');
   $('#screen-game').classList.add('is-active');
   $('#btnHome').hidden = false;
-  $('#gameEmoji').innerHTML = heroSVG(game.id);
+  $('#gameEmoji').innerHTML = '';
+  $('#gameEmoji').append(heroEl(game.id, 'hero-mini'));
   $('#gameTitle').textContent = game.title;
   stage.progress(0, 1);
   stage.reset();
@@ -2789,6 +2852,11 @@ const mathGame = {
 
 const GAMES = [lettersGame, syllablesGame, writingGame, countingGame, mathGame];
 
+/* les applications arrivent à la fin du programme (tablette.js) */
+function hasRewardApps() {
+  try { return rewardApps.length > 0; } catch (e) { return false; }
+}
+
 function renderHome() {
   const box = $('#gameCards');
   box.innerHTML = '';
@@ -2800,7 +2868,7 @@ function renderHome() {
   const funCards = $('#funCards');
   if (funSection && funCards) {
     funCards.innerHTML = '';
-    funSection.hidden = FUN_GAMES.length === 0;
+    funSection.hidden = FUN_GAMES.length === 0 && !hasRewardApps();
     const label = $('#funPoints');
     if (label) label.textContent = `🎟️ ${pts} point${pts > 1 ? 's' : ''}`;
     FUN_GAMES.forEach((g) => {
@@ -2821,6 +2889,7 @@ function renderHome() {
         )
       );
     });
+    if (hasRewardApps()) renderRewardApps(funCards, pts);
   }
 
   GAMES.forEach((g) => {
@@ -2831,9 +2900,13 @@ function renderHome() {
         style: `--cardc:${g.color}`,
         onclick: () => { sfx.tap(); openGame(g); }
       },
-        el('span', { class: 'card-emoji', text: g.emoji }),
+        el('span', { class: 'card-top' },
+          el('span', { class: 'card-emoji', text: g.emoji }),
+          heroEl(g.id, 'card-hero')
+        ),
         el('span', { class: 'card-title', text: g.title }),
         el('span', { class: 'card-desc', text: g.desc }),
+        HEROES[g.id] ? el('span', { class: 'card-heroname', text: 'avec ' + HEROES[g.id].name }) : null,
         el('span', { class: 'card-tag', text: g.tag || (g.id === 'ecrire' ? 'ÉCRIRE' : g.id === 'compter' || g.id === 'calcul' ? 'COMPTER' : 'LIRE') }),
         best ? el('span', { class: 'card-best', text: `⭐ ${best}` }) : null
       )
@@ -2848,7 +2921,7 @@ setStarsTotal(starsTotal());
 setPointsTotal(pointsTotal());
 renderHome();
 
-if ('serviceWorker' in navigator) {
+if (!NATIVE && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
@@ -3211,6 +3284,9 @@ function normalizeServer(raw) {
   } catch (e) { return ''; }
 }
 
+/* dans l'application Android, l'adresse est gardée par l'application */
+if (NATIVE) sync.serverUrl = '';
+const shownServer = () => (NATIVE ? NATIVE.call('getServer') || '' : sync.serverUrl);
 const serverBase = () => (sync.serverUrl || '').replace(/\/+$/, '');
 const isLocalPage = () => /^file:|^content:/.test(location.protocol);
 const apiUrl = (pathname) => (serverBase() ? serverBase() + pathname : '.' + pathname);
@@ -3220,8 +3296,9 @@ const canGetContent = () => !!serverBase() || !isLocalPage();
 function saveServer(raw) {
   const url = normalizeServer(raw);
   if (String(raw || '').trim() && !url) return false;
-  if (url !== sync.serverUrl) sync.appliedAt = 0;
-  sync.serverUrl = url;
+  if (url !== shownServer()) sync.appliedAt = 0;
+  if (NATIVE) NATIVE.call('setServer', { url });
+  else sync.serverUrl = url;
   sync.status = 'idle';
   saveSync();
   return true;
@@ -3234,7 +3311,7 @@ async function testServer() {
     if (isParentOpen()) renderParent();
     return false;
   }
-  const where = serverBase() || location.origin;
+  const where = shownServer() || (NATIVE ? 'adresse à remplir' : location.origin);
   try {
     await apiFetch(apiUrl('/api/ping'));
     sync.status = 'ok';
@@ -3269,7 +3346,7 @@ async function apiFetch(pathname, opts) {
      (aucune demande d'autorisation préalable) depuis la copie sur la tablette */
   o.headers = Object.assign({}, o.headers);
   if (o.body) o.headers['Content-Type'] = 'application/json';
-  const res = await fetch(pathname, o);
+  const res = NATIVE ? await NATIVE.fetch(pathname, o) : await fetch(pathname, o);
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
@@ -3494,7 +3571,9 @@ async function pullContent(manual) {
   }
   contentBusy = true;
   try {
-    const res = await fetch(apiUrl('/content.json'), { cache: 'no-store' });
+    const res = NATIVE
+      ? await NATIVE.fetch(apiUrl('/content.json'), {})
+      : await fetch(apiUrl('/content.json'), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const pack = cleanContent(await res.json());
     if (!pack) throw new Error('contenu illisible');
@@ -3571,6 +3650,8 @@ const isParentOpen = () => $('#screen-parent').classList.contains('is-active');
 /* ----------------------------- code PIN ----------------------------- */
 
 let pinSubmit = null;
+let pinErrors = 0;        // cinq erreurs : une minute d'attente
+let pinWaitUntil = 0;
 
 function openPin(title, msg, onSubmit) {
   $('#pinTitle').textContent = title;
@@ -3604,10 +3685,18 @@ function submitPin() {
 function requirePin(then) {
   if (!settings.pin) { then(); return; }
   openPin('Espace parent', 'Entre ton code à 4 chiffres.', (v) => {
-    if (hashPin(v) !== settings.pin) {
-      $('#pinError').textContent = 'Code incorrect.';
+    if (Date.now() < pinWaitUntil) {
+      $('#pinError').textContent = `Trop d’essais. Attends ${Math.ceil((pinWaitUntil - Date.now()) / 1000)} s.`;
       return false;
     }
+    if (hashPin(v) !== settings.pin) {
+      pinErrors++;
+      if (pinErrors >= 5) { pinErrors = 0; pinWaitUntil = Date.now() + 60000; }
+      $('#pinError').textContent = 'Code incorrect.';
+      $('#pinInput').value = '';
+      return false;
+    }
+    pinErrors = 0;
     then();
   });
 }
@@ -3629,6 +3718,7 @@ function createPinFlow(done) {
         }
         settings.pin = hashPin(v2);
         ppSave();
+        if (NATIVE) NATIVE.call('setPin', { hash: settings.pin });
         toast('Code parent enregistré. 🔒');
         done();
       });
@@ -3859,6 +3949,9 @@ function renderParent() {
   /* 3 quater — points pour un jeu surprise */
   box.append(playCostRow(refresh));
 
+  /* 3 quinquies — tablette et applications à débloquer */
+  renderTabletCards(box);
+
   /* 4 — horaires de coupure */
   const rows = settings.windows.map((w, i) => {
     const row = el('div', { class: 'p-time-row' });
@@ -3973,7 +4066,9 @@ function renderParent() {
         onclick: goHome
       }, '✅ Terminé')
     ),
-    el('p', { class: 'p-note', text: 'Le code parent protège cet espace. Si tu l’oublies, il faut effacer les données du site dans Chrome (les étoiles sont effacées aussi).' })
+    el('p', { class: 'p-note', text: NATIVE
+      ? 'Le code parent protège cet espace et le verrouillage. Si tu l’oublies, efface-le depuis l’addon Home Assistant (page « Tablettes »).'
+      : 'Le code parent protège cet espace. Si tu l’oublies, il faut effacer les données du site dans Chrome (les étoiles sont effacées aussi).' })
   ));
 }
 
@@ -3983,13 +4078,13 @@ function serverRow() {
     type: 'url',
     inputmode: 'url',
     autocomplete: 'off',
-    placeholder: 'http://192.168.1.10:3000',
+    placeholder: 'http://192.168.1.10:3100',
     'aria-label': 'Adresse du serveur',
-    value: sync.serverUrl
+    value: shownServer()
   });
   return el('div', {},
     el('div', { class: 'p-label', text: 'Serveur de la maison' }),
-    el('p', { class: 'p-sub', text: 'Adresse de Home Assistant, par exemple http://192.168.1.10:3000. À remplir quand le jeu est copié sur la tablette. Laisse vide si le jeu s’ouvre depuis cette adresse.' }),
+    el('p', { class: 'p-sub', text: 'Adresse de Home Assistant, par exemple http://192.168.1.10:3100. À remplir quand le jeu est copié sur la tablette. Laisse vide si le jeu s’ouvre depuis cette adresse.' }),
     el('div', { class: 'p-join' },
       input,
       el('button', {
@@ -3999,8 +4094,8 @@ function serverRow() {
           const ok = saveServer(input.value);
           renderParent();
           toast(ok
-            ? (sync.serverUrl ? 'Adresse enregistrée : ' + sync.serverUrl : 'Adresse effacée.')
-            : 'Adresse non valide. Exemple : http://192.168.1.10:3000');
+            ? (shownServer() ? 'Adresse enregistrée : ' + shownServer() : 'Adresse effacée.')
+            : 'Adresse non valide. Exemple : http://192.168.1.10:3100');
         }
       }, 'Enregistrer')
     ),
@@ -4011,7 +4106,7 @@ function serverRow() {
         onclick: () => {
           const raw = input.value.trim();
           if (raw && !saveServer(raw)) {
-            toast('Adresse non valide. Exemple : http://192.168.1.10:3000');
+            toast('Adresse non valide. Exemple : http://192.168.1.10:3100');
             return;
           }
           testServer();
@@ -4554,7 +4649,6 @@ const sortingGame = {
   }
 };
 
-HEROES.trier = { cap: '#ff8a3d', scarf: '#d96a1f' };
 
 GAMES.push(sortingGame);
 renderHome();
@@ -4951,7 +5045,6 @@ const questionsGame = {
   }
 };
 
-HEROES.questions = { cap: '#2bb3c0', scarf: '#178a95' };
 
 GAMES.push(questionsGame);
 renderHome();
@@ -5466,10 +5559,6 @@ const suitesGame = {
   }
 };
 
-HEROES.oeil = { cap: '#e056a0', scarf: '#b93c80' };
-HEROES.couleurs = { cap: '#4dd0e1', scarf: '#26a8ba' };
-HEROES.perles = { cap: '#d9a400', scarf: '#a87c00' };
-HEROES.suites = { cap: '#7e57c2', scarf: '#5e3a9e' };
 
 GAMES.push(oeilGame, couleursGame, perlesGame, suitesGame);
 renderHome();
@@ -5731,7 +5820,6 @@ const game2248 = {
   }
 };
 
-HEROES['2248'] = { cap: '#2bb3c0', scarf: '#178a95' };
 
 FUN_GAMES.push(game2248);
 renderHome();
@@ -6081,7 +6169,6 @@ const gameBriques = {
   }
 };
 
-HEROES['briques'] = { cap: '#ff8a3d', scarf: '#d96a1f' };
 
 FUN_GAMES.push(gameBriques);
 renderHome();
@@ -6506,7 +6593,6 @@ const gameFrog = {
   }
 };
 
-HEROES['frog'] = { cap: '#43b85a', scarf: '#2c8c3f' };
 
 FUN_GAMES.push(gameFrog);
 renderHome();
@@ -6890,13 +6976,374 @@ const gameMaps = {
   }
 };
 
-HEROES['carte'] = { cap: '#4285f4', scarf: '#2b6fd6' };
 
 FUN_GAMES.push(gameMaps);
 renderHome();
 
+
+/* ---- tablette.js ---- */
+'use strict';
+
+/* =====================================================================
+   TABLETTE — application Android « Petits Héros »
+   - applications de la tablette ouvertes avec des points, pour un temps choisi
+   - jeux ajoutés depuis l'addon Home Assistant (dossier « jeux »)
+   - images choisies par le parent (dossier « images »)
+   Dans un navigateur, window.PPN n'existe pas : seuls les jeux ajoutés
+   et les images restent actifs.
+   ===================================================================== */
+
+const APP_MIN = 5;
+const APP_MAX = 120;
+const APPS_COUNT_KEY = 'pp_apps_count_v1';   // le temps des applications compte dans le temps de jeu
+
+let rewardApps = [];
+let kioskState = {};
+
+function loadRewardApps() {
+  if (!NATIVE) return;
+  const list = NATIVE.call('apps');
+  rewardApps = Array.isArray(list) ? list : [];
+}
+
+function appsCount() {
+  try { return localStorage.getItem(APPS_COUNT_KEY) === '1'; } catch (e) { return false; }
+}
+
+/* secondes possibles avant la prochaine coupure (ou la fin du temps de jeu) */
+function secondsBeforeBlock() {
+  const DAY = 86400;
+  if (!settings.on) return DAY;
+  const now = new Date();
+  let left = DAY;
+  const at = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const paused = Math.max(0, Math.round((settings.pausedUntil - Date.now()) / 1000));
+  settings.windows.forEach((w) => {
+    if (!w.on || w.from === w.to) return;
+    if (inWindow(now, w)) { left = Math.min(left, paused); return; }
+    const [h, m] = w.from.split(':').map(Number);
+    left = Math.min(left, Math.max((h * 3600 + m * 60 - at + DAY) % DAY, paused));
+  });
+  if (appsCount()) {
+    const u = ppUsage();
+    if (settings.daily > 0) left = Math.min(left, Math.max(paused, settings.daily * 60 + u.bonusDay - u.daySec));
+    if (settings.weekly > 0) left = Math.min(left, Math.max(paused, settings.weekly * 60 + u.bonusWeek - u.sec));
+  }
+  return Math.max(0, Math.floor(left));
+}
+
+function openRewardApp(a) {
+  sfx.tap();
+  const limit = secondsBeforeBlock();
+  if (limit < 60) {
+    toast('C’est bientôt l’heure de la pause. Garde tes points pour plus tard 🌙');
+    speak('C’est bientôt l’heure de la pause. Garde tes points pour plus tard.');
+    return;
+  }
+  const resume = a.left >= 5;
+  const pts = pointsTotal();
+  if (!resume && pts < a.cost) {
+    const missing = a.cost - pts;
+    toast(`Il te manque ${missing} point${missing > 1 ? 's' : ''} pour ouvrir ${a.label} 🎟️`);
+    speak(`Il te manque ${missing} points. Réponds bien aux questions pour en gagner.`, 0.95);
+    return;
+  }
+  if (!resume) setPointsTotal(pts - a.cost);
+  stopSpeak();
+  const res = NATIVE.call('startApp', { pkg: a.pkg, maxSec: limit });
+  if (!res || !res.ok) {
+    if (!resume) setPointsTotal(pts);          // rien ne s'est ouvert : points rendus
+    toast((res && res.error) || 'Cette application ne s’ouvre pas.');
+  }
+  loadRewardApps();
+  renderHome();
+}
+
+/* cartes des applications, à la suite des jeux surprise */
+function renderRewardApps(box, pts) {
+  rewardApps.forEach((a) => {
+    const resume = a.left >= 5;
+    const ok = resume || pts >= a.cost;
+    box.append(
+      el('button', {
+        class: 'card fun-card' + (ok ? '' : ' locked'),
+        style: '--cardc:#8fd3a8',
+        type: 'button',
+        onclick: () => openRewardApp(a)
+      },
+        a.icon ? el('img', { class: 'app-icon', alt: '', src: a.icon }) : el('span', { class: 'card-emoji', text: '📱' }),
+        el('span', { class: 'card-title', text: a.label }),
+        el('span', { class: 'card-desc', text: resume ? `Il te reste ${ppFormatBonus(a.left)}.` : `Pendant ${formatMin(a.minutes)}.` }),
+        el('span', { class: 'card-tag', text: resume ? 'REPRENDRE' : ok ? 'OUVRIR' : '🔒 À DÉBLOQUER' }),
+        el('span', { class: 'fun-cost', text: resume ? 'Déjà payé' : a.cost > 0 ? `🎟️ ${a.cost} points` : 'Gratuit' })
+      )
+    );
+  });
+}
+
+/* ------------------------ espace parent ------------------------ */
+
+function saveApp(a) {
+  NATIVE.call('setApp', { pkg: a.pkg, minutes: a.minutes, cost: a.cost });
+  loadRewardApps();
+  renderParent();
+}
+
+function appStepper(label, value, less, more) {
+  return el('div', { class: 'p-stepper' },
+    el('button', { class: 'p-step', type: 'button', 'aria-label': 'Moins : ' + label, onclick: less }, '−'),
+    el('div', { class: 'p-value', text: value }),
+    el('button', { class: 'p-step', type: 'button', 'aria-label': 'Plus : ' + label, onclick: more }, '+')
+  );
+}
+
+function appRow(a) {
+  const minutes = (v) => { a.minutes = Math.max(APP_MIN, Math.min(APP_MAX, v)); saveApp(a); };
+  const cost = (v) => { a.cost = Math.max(0, Math.min(PLAY_COST_MAX, v)); saveApp(a); };
+  return el('div', { class: 'p-time-row' },
+    el('div', { class: 'p-row' },
+      el('div', { class: 'app-name' },
+        a.icon ? el('img', { class: 'app-icon small', alt: '', src: a.icon }) : null,
+        el('span', { class: 'p-label', text: a.label })
+      ),
+      el('button', {
+        class: 'btn btn-ghost btn-small',
+        type: 'button',
+        onclick: () => {
+          if (!window.confirm(`Retirer « ${a.label} » des applications à débloquer ?`)) return;
+          NATIVE.call('removeApp', { pkg: a.pkg });
+          loadRewardApps();
+          renderParent();
+        }
+      }, 'Retirer')
+    ),
+    appStepper('durée', formatMin(a.minutes), () => minutes(a.minutes - 5), () => minutes(a.minutes + 5)),
+    appStepper('points', a.cost ? a.cost + ' points' : 'Gratuit', () => cost(a.cost - 5), () => cost(a.cost + 5))
+  );
+}
+
+function appPicker() {
+  const list = el('div', { class: 'app-list' });
+  const btn = el('button', {
+    class: 'btn btn-green btn-small',
+    type: 'button',
+    onclick: () => {
+      list.textContent = 'Lecture des applications…';
+      setTimeout(() => {
+        const known = rewardApps.map((a) => a.pkg);
+        const all = (NATIVE.call('listApps') || []).filter((a) => known.indexOf(a.pkg) < 0);
+        list.innerHTML = '';
+        if (!all.length) list.textContent = 'Aucune autre application trouvée.';
+        all.forEach((a) => list.append(
+          el('button', {
+            class: 'app-pick',
+            type: 'button',
+            onclick: () => {
+              saveApp({ pkg: a.pkg, minutes: 15, cost: 20 });
+              toast(a.label + ' ajoutée.');
+            }
+          }, a.icon ? el('img', { class: 'app-icon small', alt: '', src: a.icon }) : null, el('span', { text: a.label }))
+        ));
+      }, 30);
+    }
+  }, '➕ Ajouter une application');
+  return el('div', {}, btn, list);
+}
+
+function renderTabletCards(box) {
+  if (!NATIVE) return;
+  kioskState = NATIVE.call('state') || {};
+  box.append(pCard(
+    el('div', {},
+      el('div', { class: 'p-label', text: 'Tablette' }),
+      el('p', { class: 'p-sub', text: kioskState.lock || '' }),
+      el('p', { class: 'p-sub', text: `Application v${kioskState.appVersion || '?'}. ${kioskState.sync || ''}` })
+    ),
+    el('div', { class: 'p-actions' },
+      el('button', { class: 'btn btn-small', type: 'button', onclick: () => NATIVE.call('openSetup') }, '⚙️ Verrouillage et réglages'),
+      el('button', {
+        class: 'btn btn-green btn-small',
+        type: 'button',
+        onclick: () => { toast('Recherche en cours…'); NATIVE.call('syncNow'); }
+      }, '⬇️ Chercher les mises à jour')
+    )
+  ));
+
+  box.append(pCard(
+    el('div', {},
+      el('div', { class: 'p-label', text: 'Applications à débloquer' }),
+      el('p', { class: 'p-sub', text: 'L’enfant ouvre ces applications avec ses points, pour la durée choisie. À la fin du temps, la tablette revient au jeu. S’il revient plus tôt, le temps restant est gardé.' })
+    ),
+    ...rewardApps.map(appRow),
+    appPicker(),
+    el('div', { class: 'p-row' },
+      el('div', {},
+        el('div', { class: 'p-label', text: 'Compter ce temps dans le temps de jeu' }),
+        el('p', { class: 'p-sub', text: appsCount() ? 'Oui : il est retiré du temps du jour et de la semaine.' : 'Non : c’est un temps en plus. Les horaires de coupure restent appliqués.' })
+      ),
+      pSwitch(appsCount(), (v) => {
+        try { localStorage.setItem(APPS_COUNT_KEY, v ? '1' : '0'); } catch (e) { /* ignore */ }
+        renderParent();
+      }, 'Compter le temps des applications')
+    )
+  ));
+}
+
+/* ------------------- jeux et images du serveur ------------------- */
+
+const EXTRA_POINTS_MAX = 20;       // points gagnés au plus dans une partie
+const extraGames = [];
+
+function makeExtraGame(x) {
+  const id = 'ext-' + x.id;
+  const fun = x.type !== 'educatif';
+  let frame = null;
+  let points = 0;
+  let lastPoint = 0;
+
+  function onMessage(e) {
+    if (!frame || e.source !== frame.contentWindow) return;
+    const d = e.data || {};
+    if (d.petitsHeros === 'point' && !fun) {
+      if (points >= EXTRA_POINTS_MAX || Date.now() - lastPoint < 800) return;
+      points++;
+      lastPoint = Date.now();
+      sfx.good();
+      addStars(1);
+    } else if (d.petitsHeros === 'erreur' && !fun) {
+      sfx.bad();
+    } else if (d.petitsHeros === 'fin') {
+      const total = Math.max(1, Math.min(10, Math.round(Number(d.total) || 5)));
+      const score = Math.max(0, Math.round(Number(d.score) || 0));
+      if (fun) { saveBest(id, score); return; }
+      game.stop();
+      endGame(Math.min(total, score), total);
+    } else if (d.petitsHeros === 'parler') {
+      speak(String(d.texte || '').slice(0, 300));
+    } else if (d.petitsHeros === 'quitter') {
+      goHome();
+    }
+  }
+
+  const game = {
+    id,
+    title: x.titre,
+    emoji: x.emoji || '🎮',
+    color: /^#[0-9a-f]{6}$/i.test(x.couleur || '') ? x.couleur : '#4dd0e1',
+    desc: x.description || '',
+    tag: 'JOUER',
+    start() {
+      points = 0;
+      const base = NATIVE ? NATIVE.gamesBase : './';
+      frame = el('iframe', {
+        class: 'ext-frame',
+        title: x.titre,
+        sandbox: 'allow-scripts allow-same-origin',
+        allow: 'autoplay',
+        src: `${base}jeux/${encodeURIComponent(x.id)}/index.html?v=${encodeURIComponent(x.version || '')}`
+      });
+      window.addEventListener('message', onMessage);
+      stage.body().append(frame);
+      stage.footer().append(el('button', { class: 'btn btn-ghost btn-small', onclick: goHome }, '🏠 Autres jeux'));
+    },
+    stop() {
+      window.removeEventListener('message', onMessage);
+      if (frame) frame.remove();
+      frame = null;
+    }
+  };
+  return { game, fun };
+}
+
+async function loadExtras() {
+  if (!NATIVE && isLocalPage()) return;
+  let x = null;
+  try {
+    const res = await fetch('extras.json', { cache: 'no-store' });
+    if (res.ok) x = await res.json();
+  } catch (e) { return; }
+  if (!x) return;
+
+  extraGames.splice(0).forEach((g) => {
+    [GAMES, FUN_GAMES].forEach((l) => { const i = l.indexOf(g); if (i >= 0) l.splice(i, 1); });
+  });
+  (Array.isArray(x.jeux) ? x.jeux : []).forEach((j) => {
+    if (!j || !/^[a-z0-9-]{1,40}$/.test(j.id || '') || !j.titre) return;
+    const { game, fun } = makeExtraGame(j);
+    extraGames.push(game);
+    (fun ? FUN_GAMES : GAMES).push(game);
+  });
+
+  HERO_IMAGES = x.heros && typeof x.heros === 'object' ? x.heros : {};
+  if (typeof x.fond === 'string' && x.fond) {
+    document.body.style.background = `url("${encodeURI(x.fond)}") center / cover fixed no-repeat`;
+    $('.sky').hidden = true;
+    $('.sky').style.display = 'none';
+  }
+  $('#lockMascot').innerHTML = '';
+  $('#lockMascot').append(heroEl('lettres'));
+  if (!activeGame) renderHome();
+}
+
+/* ------------------- échanges avec l'application ------------------- */
+
+let reloadWanted = false;
+
+function reloadIfIdle() {
+  if (!reloadWanted || activeGame || isParentOpen() || !$('#pinModal').hidden) return;
+  location.reload();
+}
+
+function takeAppUsage() {
+  const sec = Number(NATIVE.call('takeUsage')) || 0;
+  if (sec > 0 && settings.on && appsCount()) ppAddUsage(sec);
+}
+
+if (NATIVE) {
+  document.body.classList.add('is-native');
+
+  /* un seul code parent pour le jeu et pour l'application */
+  const pin = NATIVE.call('getPin');
+  if (pin && pin !== settings.pin) { settings.pin = pin; ppSave(); }
+  else if (!pin && settings.pin) { settings.pin = ''; ppSave(); }
+
+  window.ppNativeEvent = (type, data) => {
+    if (type === 'appEnded') {
+      takeAppUsage();
+      loadRewardApps();
+      if (activeGame) return;
+      renderHome();
+      updateInfo();
+      tick();
+      if (data && data.timeUp) {
+        toast('Le temps est fini. Bravo, petit héros ! 🌟');
+        speak('Le temps est fini. On revient jouer avec les petits héros !');
+      }
+    } else if (type === 'updated') {
+      reloadWanted = true;
+      reloadIfIdle();
+    } else if (type === 'pin') {
+      settings.pin = NATIVE.call('getPin') || '';
+      ppSave();
+    } else if (type === 'back') {
+      if (!$('#pinModal').hidden) closePin();
+      else if (activeGame || isParentOpen()) goHome();
+    } else if (type === 'syncDone') {
+      if (isParentOpen()) { toast(data.message); renderParent(); }
+    }
+  };
+
+  takeAppUsage();
+  loadRewardApps();
+  setInterval(reloadIfIdle, 5000);
+}
+
+renderHome();
+loadExtras().catch(() => {}).then(() => { if (NATIVE) NATIVE.call('ready'); });
+
 })();
 </script>
+
 
 
 

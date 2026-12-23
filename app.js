@@ -5,51 +5,83 @@
    ======================================================================= */
 
 /* Numéro affiché dans l'espace parent. À changer à chaque livraison. */
-const GAME_VERSION = '1.7.0';
+const GAME_VERSION = '1.8.0';
 
 /* ------------------------- héros dessinés ------------------------- */
-/* Chiots de secours originaux (style dessin animé). */
+/* L'équipe des petits héros : des chiots inventés pour ce jeu. Chacun a son
+   nom, son pelage, ses oreilles et son accessoire. Le parent peut remplacer
+   un dessin par une image depuis l'addon Home Assistant. */
 const HEROES = {
-  lettres: { cap: '#3f9bff', scarf: '#2b7fd4' },
-  syllabes: { cap: '#38c98a', scarf: '#249e6b' },
-  ecrire: { cap: '#a06bff', scarf: '#7b45e0' },
-  compter: { cap: '#ffb703', scarf: '#cc8f00' },
-  calcul: { cap: '#ff6b6b', scarf: '#d94b4b' }
+  lettres: { name: 'Plume', fur: '#fdf1de', ear: '#6b4a35', ears: 'longues', hat: 'beret', cap: '#3f9bff', scarf: '#2b7fd4' },
+  syllabes: { name: 'Tambour', fur: '#d9a066', ear: '#a8713c', ears: 'droites', hat: 'casque', cap: '#38c98a', scarf: '#249e6b' },
+  ecrire: { name: 'Gribouille', fur: '#ffffff', ear: '#4a4f5c', ears: 'longues', hat: 'crayon', cap: '#a06bff', scarf: '#7b45e0', patch: '#4a4f5c' },
+  compter: { name: 'Pépin', fur: '#f3c98b', ear: '#c98f45', ears: 'rondes', hat: 'paille', cap: '#ffb703', scarf: '#cc8f00' },
+  calcul: { name: 'Boulon', fur: '#b8c0cc', ear: '#6f7a89', ears: 'droites', hat: 'lunettes', cap: '#ff6b6b', scarf: '#d94b4b' },
+  trier: { name: 'Mosaïque', fur: '#fdf1de', ear: '#d96a1f', ears: 'rondes', hat: 'noeud', cap: '#ff8a3d', scarf: '#d96a1f', patch: '#e9a56b' },
+  questions: { name: 'Filou', fur: '#8a6248', ear: '#5e3f2c', ears: 'longues', hat: 'lunettes', cap: '#2bb3c0', scarf: '#178a95' },
+  oeil: { name: 'Mirette', fur: '#ffffff', ear: '#e6b8cf', ears: 'droites', hat: 'noeud', cap: '#e056a0', scarf: '#b93c80' },
+  couleurs: { name: 'Palette', fur: '#fdf1de', ear: '#3a3a44', ears: 'rondes', hat: 'beret', cap: '#4dd0e1', scarf: '#26a8ba', patch: '#3a3a44' },
+  perles: { name: 'Bulle', fur: '#c9dcee', ear: '#7f9fbd', ears: 'longues', hat: 'fleur', cap: '#d9a400', scarf: '#a87c00' },
+  suites: { name: 'Boussole', fur: '#d9a066', ear: '#6b4a35', ears: 'longues', hat: 'casque', cap: '#7e57c2', scarf: '#5e3a9e' }
+};
+/* les autres jeux prennent un héros au hasard, toujours le même */
+const heroFor = (id) => HEROES[id] || Object.values(HEROES)[
+  Array.from(String(id)).reduce((n, c) => n + c.charCodeAt(0), 0) % Object.keys(HEROES).length];
+
+const HERO_EARS = {
+  longues: (c) => `<ellipse cx="24" cy="62" rx="13" ry="28" fill="${c}" transform="rotate(16 24 62)"/><ellipse cx="96" cy="62" rx="13" ry="28" fill="${c}" transform="rotate(-16 96 62)"/>`,
+  droites: (c) => `<path d="M24 48 L20 8 L52 28 Z" fill="${c}"/><path d="M96 48 L100 8 L68 28 Z" fill="${c}"/>`,
+  rondes: (c) => `<circle cx="27" cy="32" r="16" fill="${c}"/><circle cx="93" cy="32" r="16" fill="${c}"/>`
+};
+
+const HERO_HATS = {
+  beret: (c) => `<ellipse cx="54" cy="24" rx="34" ry="13" fill="${c}" transform="rotate(-8 54 24)"/><circle cx="50" cy="9" r="4" fill="${c}"/>`,
+  casque: (c) => `<path d="M20 52 Q22 12 60 12 Q98 12 100 52" stroke="${c}" stroke-width="7" fill="none"/><rect x="12" y="48" width="14" height="24" rx="7" fill="${c}"/><rect x="94" y="48" width="14" height="24" rx="7" fill="${c}"/>`,
+  crayon: (c) => `<g transform="rotate(24 92 34)"><rect x="86" y="10" width="11" height="38" rx="2" fill="${c}"/><path d="M86 48 L97 48 L91.5 58 Z" fill="#f7e4c9"/><rect x="86" y="8" width="11" height="6" rx="2" fill="#ff9eb5"/></g>`,
+  paille: (c) => `<ellipse cx="60" cy="30" rx="46" ry="8" fill="${c}"/><path d="M36 29 Q38 8 60 8 Q82 8 84 29 Z" fill="${c}"/><rect x="36" y="22" width="48" height="6" fill="#ffffff" opacity=".7"/>`,
+  lunettes: (c) => `<g fill="#e8f7ff" stroke="${c}" stroke-width="5"><circle cx="45" cy="30" r="11"/><circle cx="75" cy="30" r="11"/></g><path d="M56 30 H64 M34 30 L22 36 M86 30 L98 36" stroke="${c}" stroke-width="5"/>`,
+  noeud: (c) => `<path d="M60 20 L38 8 L38 32 Z M60 20 L82 8 L82 32 Z" fill="${c}"/><circle cx="60" cy="20" r="6" fill="${c}" stroke="#ffffff" stroke-width="2"/>`,
+  fleur: (c) => `<g fill="${c}"><circle cx="84" cy="18" r="7"/><circle cx="94" cy="25" r="7"/><circle cx="90" cy="36" r="7"/><circle cx="78" cy="36" r="7"/><circle cx="74" cy="25" r="7"/></g><circle cx="84" cy="28" r="6" fill="#ffffff"/>`
 };
 
 function heroSVG(id) {
-  const h = HEROES[id] || HEROES.lettres;
-  return `<svg class="hero-svg" viewBox="0 0 120 120" role="img" aria-label="Chiot de la patrouille">
-    <ellipse cx="25" cy="58" rx="14" ry="27" fill="#6b4a35" transform="rotate(16 25 58)"/>
-    <ellipse cx="95" cy="58" rx="14" ry="27" fill="#6b4a35" transform="rotate(-16 95 58)"/>
-    <circle cx="60" cy="60" r="40" fill="#fdf1de"/>
-    <ellipse cx="60" cy="80" rx="25" ry="18" fill="#f7e4c9"/>
-    <circle cx="46" cy="60" r="6" fill="#22313f"/>
-    <circle cx="74" cy="60" r="6" fill="#22313f"/>
-    <circle cx="48" cy="58" r="2.2" fill="#ffffff"/>
-    <circle cx="76" cy="58" r="2.2" fill="#ffffff"/>
-    <ellipse cx="60" cy="72" rx="7.5" ry="5.5" fill="#22313f"/>
-    <path d="M51 82 Q60 91 69 82" stroke="#22313f" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M22 42 Q26 8 60 8 Q94 8 98 42 Q60 34 22 42 Z" fill="${h.cap}"/>
-    <ellipse cx="60" cy="42" rx="45" ry="9" fill="${h.cap}"/>
-    <ellipse cx="60" cy="42" rx="45" ry="9" fill="#000000" opacity=".12"/>
-    <circle cx="60" cy="24" r="8" fill="#ffd84d"/>
-    <circle cx="60" cy="24" r="3.2" fill="${h.cap}"/>
-    <path d="M32 96 Q60 110 88 96" stroke="${h.scarf}" stroke-width="10" fill="none" stroke-linecap="round"/>
+  const h = heroFor(id);
+  return `<svg class="hero-svg" viewBox="0 0 120 120" role="img" aria-label="${h.name}">
+    ${h.ears === 'longues' ? '' : HERO_EARS[h.ears](h.ear)}
+    <circle cx="60" cy="62" r="40" fill="${h.fur}" stroke="rgba(23,50,74,.18)" stroke-width="2"/>
+    ${h.patch ? `<ellipse cx="76" cy="58" rx="15" ry="18" fill="${h.patch}" opacity=".85"/>` : ''}
+    ${h.ears === 'longues' ? HERO_EARS.longues(h.ear) : ''}
+    <ellipse cx="60" cy="80" rx="24" ry="16" fill="#ffffff" opacity=".75"/>
+    <circle cx="45" cy="60" r="6.5" fill="#22313f"/><circle cx="75" cy="60" r="6.5" fill="#22313f"/>
+    <circle cx="47" cy="58" r="2.4" fill="#ffffff"/><circle cx="77" cy="58" r="2.4" fill="#ffffff"/>
+    <ellipse cx="60" cy="73" rx="7" ry="5" fill="#22313f"/>
+    <path d="M50 82 Q55 88 60 82 Q65 88 70 82" stroke="#22313f" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${HERO_HATS[h.hat](h.cap)}
+    <path d="M32 98 Q60 112 88 98" stroke="${h.scarf}" stroke-width="10" fill="none" stroke-linecap="round"/>
   </svg>`;
 }
 
+/* images choisies par le parent : { <jeu>: 'images/heros/<jeu>.png' } */
+let HERO_IMAGES = {};
+
 function heroEl(id, cls = 'mascot hero') {
   const box = el('div', { class: cls });
-  box.innerHTML = heroSVG(id);
-  // une image perso remplace le dessin : images/heros/<jeu>.png
-  fetch('images/heros/' + id + '.png', { method: 'HEAD' }).then((r) => {
-    if (!r.ok) return;
-    box.innerHTML = '';
-    box.append(el('img', { class: 'hero-img', alt: '', src: 'images/heros/' + id + '.png' }));
-  }).catch(() => {});
+  if (HERO_IMAGES[id]) {
+    box.append(el('img', {
+      class: 'hero-img',
+      alt: '',
+      src: HERO_IMAGES[id],
+      onerror: () => { box.innerHTML = heroSVG(id); }
+    }));
+  } else {
+    box.innerHTML = heroSVG(id);
+  }
   return box;
 }
+
+
+/* application Android (absente dans un navigateur) */
+const NATIVE = window.PPN || null;
 
 /* ----------------------------- outils ----------------------------- */
 
@@ -408,6 +440,7 @@ function goHome() {
       toast('Tes points sont rendus 🎟️');
     }
   }
+  if (activeGame && typeof activeGame.stop === 'function') activeGame.stop();
   paidSession = null;
   activeGame = null;
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('is-active'));
@@ -425,7 +458,8 @@ function openGame(game) {
   $('#screen-home').classList.remove('is-active');
   $('#screen-game').classList.add('is-active');
   $('#btnHome').hidden = false;
-  $('#gameEmoji').innerHTML = heroSVG(game.id);
+  $('#gameEmoji').innerHTML = '';
+  $('#gameEmoji').append(heroEl(game.id, 'hero-mini'));
   $('#gameTitle').textContent = game.title;
   stage.progress(0, 1);
   stage.reset();
@@ -1399,6 +1433,11 @@ const mathGame = {
 
 const GAMES = [lettersGame, syllablesGame, writingGame, countingGame, mathGame];
 
+/* les applications arrivent à la fin du programme (tablette.js) */
+function hasRewardApps() {
+  try { return rewardApps.length > 0; } catch (e) { return false; }
+}
+
 function renderHome() {
   const box = $('#gameCards');
   box.innerHTML = '';
@@ -1410,7 +1449,7 @@ function renderHome() {
   const funCards = $('#funCards');
   if (funSection && funCards) {
     funCards.innerHTML = '';
-    funSection.hidden = FUN_GAMES.length === 0;
+    funSection.hidden = FUN_GAMES.length === 0 && !hasRewardApps();
     const label = $('#funPoints');
     if (label) label.textContent = `🎟️ ${pts} point${pts > 1 ? 's' : ''}`;
     FUN_GAMES.forEach((g) => {
@@ -1431,6 +1470,7 @@ function renderHome() {
         )
       );
     });
+    if (hasRewardApps()) renderRewardApps(funCards, pts);
   }
 
   GAMES.forEach((g) => {
@@ -1441,9 +1481,13 @@ function renderHome() {
         style: `--cardc:${g.color}`,
         onclick: () => { sfx.tap(); openGame(g); }
       },
-        el('span', { class: 'card-emoji', text: g.emoji }),
+        el('span', { class: 'card-top' },
+          el('span', { class: 'card-emoji', text: g.emoji }),
+          heroEl(g.id, 'card-hero')
+        ),
         el('span', { class: 'card-title', text: g.title }),
         el('span', { class: 'card-desc', text: g.desc }),
+        HEROES[g.id] ? el('span', { class: 'card-heroname', text: 'avec ' + HEROES[g.id].name }) : null,
         el('span', { class: 'card-tag', text: g.tag || (g.id === 'ecrire' ? 'ÉCRIRE' : g.id === 'compter' || g.id === 'calcul' ? 'COMPTER' : 'LIRE') }),
         best ? el('span', { class: 'card-best', text: `⭐ ${best}` }) : null
       )
@@ -1458,7 +1502,7 @@ setStarsTotal(starsTotal());
 setPointsTotal(pointsTotal());
 renderHome();
 
-if ('serviceWorker' in navigator) {
+if (!NATIVE && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });

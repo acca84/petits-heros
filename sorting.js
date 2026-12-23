@@ -380,7 +380,6 @@ const sortingGame = {
   }
 };
 
-HEROES.trier = { cap: '#ff8a3d', scarf: '#d96a1f' };
 
 GAMES.push(sortingGame);
 renderHome();

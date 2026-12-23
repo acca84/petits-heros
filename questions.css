@@ -42,9 +42,9 @@
 .opt.word.wrap{font-size:1.15rem;line-height:1.15;text-align:center}
 
 /* l'image s'adapte à la hauteur de l'écran pour éviter de faire défiler */
-.q-scene{width:min(100%, 360px, max(170px, calc((var(--vh) - 400px) * 320 / 210)))}
+.q-scene{width:100%;max-width:360px;width:min(100%, 360px, max(170px, calc((var(--vh) - 400px) * 320 / 210)))}
 .opt.word.wrap{font-size:1.05rem;line-height:1.12}
 @media (min-height:900px){
-  .q-scene{width:min(100%, 360px, max(170px, calc((var(--vh) - 535px) * 320 / 210)))}
+  .q-scene{width:100%;max-width:360px;width:min(100%, 360px, max(170px, calc((var(--vh) - 535px) * 320 / 210)))}
   .opt.word.wrap{font-size:1.15rem;line-height:1.15}
 }

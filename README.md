@@ -33,9 +33,11 @@ Un cadenas en haut de l'écran ouvre l'espace parent, protégé par un code PIN 
 1. **Dans un navigateur** : ouvrir `index.html`.
 2. **Sur une tablette sans wifi (FreeKiosk)** : ouvrir `petits-heros.html`, un seul fichier.
    Avec le wifi, le jeu demande sa version au serveur de la maison et se met à jour tout seul.
-3. **Avec Home Assistant** : installer l'add-on `petits-heros-addon.zip`, qui apporte le serveur
-   de la maison (jeu et réglages parentaux). La marche à suivre est dans
-   [homeassistant/README.md](homeassistant/README.md).
+3. **Avec Home Assistant** : ajouter l'adresse de ce dépôt dans la boutique des applications.
+   L'add-on se met ensuite à jour depuis GitHub.
+4. **Sur une tablette Android verrouillée** : l'application Petits Héros, mise à jour par l'add-on.
+
+La marche à suivre est dans [INSTALLATION.md](INSTALLATION.md).
 
 ## Contenu du dépôt
 
@@ -46,11 +48,14 @@ Un cadenas en haut de l'écran ouvre l'espace parent, protégé par un code PIN 
 | `parental.js` | Espace parent, contrôle du temps, code PIN et code de famille |
 | `sorting.js`, `questions.js`, `montessori.js` | Jeu de tri, « Les questions » et jeux inspirés de la Maternelle Montessori |
 | `game2248.js`, `gamebriques.js`, `gamefrog.js`, `gamemaps.js`, `gamemaps.css` | Jeux surprise (dont Google Maps, la carte façon GPS) |
+| `tablette.js` | Applications à débloquer, jeux ajoutés et images de la tablette |
 | `server.js` | Petit serveur de réglages parentaux (Node.js, sans dépendance) |
 | `content.json` | Liste du contenu des exercices, modifiable par les parents |
 | `icones/`, `images/` | Icônes et dessins |
 | `tools/` | Outils de fabrication : `build-single.js` (fichier unique), `updater.js`, `make_icons.py` |
 | `homeassistant/` | Add-on Home Assistant et exemple de configuration |
+| `android/`, `installation/` | Application Android et scripts de verrouillage |
+| `exemples/`, `tests/` | Jeu à ajouter en exemple et essais |
 | `apercu-*.png` | Captures d'écran |
 
 ## Lancer le serveur
@@ -59,12 +64,12 @@ Un cadenas en haut de l'écran ouvre l'espace parent, protégé par un code PIN 
 node server.js
 ```
 
-Le serveur écoute sur le port 3000. La version se règle dans `app.js`
-(`GAME_VERSION`) et dans `homeassistant/petits-heros/config.yaml`.
+Le serveur écoute sur le port 3000. La version du jeu et de l'add-on se règle
+à un seul endroit : `GAME_VERSION` dans `app.js`.
 
 ```bash
 node tools/build-single.js         # reconstruit petits-heros.html
-bash homeassistant/prepare-addon.sh  # prépare le dossier de l'add-on
+bash homeassistant/prepare-addon.sh  # fabrique le jeu et prépare l'add-on
 ```
 
 ## Limites

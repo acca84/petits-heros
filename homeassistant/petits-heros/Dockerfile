@@ -1,11 +1,9 @@
-# Pas de BUILD_FROM : l'image de base est fixée ici, donc la construction
-# ne dépend plus de config.yaml.
-FROM node:20-alpine
+FROM ghcr.io/home-assistant/base:latest
 
-ENV NODE_ENV=production
+RUN apk add --no-cache python3
 
-COPY . /app
-RUN chmod a+x /app/run.sh
+COPY app /app
+COPY www /www
 
-WORKDIR /app
-CMD [ "/app/run.sh" ]
+ENV PYTHONUNBUFFERED=1
+CMD ["python3", "/app/serveur.py"]

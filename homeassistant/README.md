@@ -1,89 +1,14 @@
 # Utiliser Home Assistant comme pont
 
-Le petit serveur `server.js` tourne sur la machine Home Assistant, comme add-on.
-Les deux téléphones ouvrent `http://<IP de Home Assistant>:3000`.
+L'add-on tourne sur la machine Home Assistant. Il sert le jeu, garde les réglages
+de la famille et met à jour la tablette Android.
+Les téléphones ouvrent `http://<IP de Home Assistant>:3100` (l'ancien port 3000 marche aussi).
 Home Assistant lit les réglages, affiche le temps du jour et envoie les alertes.
 
 ## 1. Installer l'add-on
 
-### Sur Windows (sans bash)
-
-Télécharge `petits-heros-addon.zip` (à la racine du projet). Il contient le dossier
-`petits-heros` déjà complet : serveur et jeu.
-
-**a. Ouvrir le dossier des add-ons.** Le dossier n'est pas visible depuis l'interface
-web. Il faut le partage réseau **Samba share** :
-
-1. Dans Home Assistant : **Paramètres → Applications** (ancien nom : modules
-   complémentaires), puis le bouton **Boutique** en bas de la page.
-   Cherche **Samba share** et installe-le.
-2. Onglet **Configuration** : mets un **nom d'utilisateur** et un **mot de passe**
-   (ce n'est pas ton mot de passe Home Assistant), puis **Enregistrer**.
-3. **Démarrer** l'app. Dans **Journal**, note l'adresse IP affichée.
-4. Sur Windows, ouvre l'Explorateur de fichiers et tape dans la barre d'adresse :
-   `\\<IP de Home Assistant>\local_apps`
-   (par exemple `\\192.168.1.50\local_apps`).
-   Le nom `addons` marche aussi, mais `local_apps` est le nom actuel.
-5. Entre le nom d'utilisateur et le mot de passe Samba.
-
-**b. Installer l'add-on.**
-
-1. Décompresse l'archive.
-2. Copie le dossier `petits-heros` dans `local_apps` (l'ancien `addons`).
-3. Dans Home Assistant : **Paramètres → Applications → Boutique → ⋮ → Recharger**.
-
-Le dossier reste vide tant qu'aucun add-on local n'est copié. C'est normal.
-
-**Si la copie affiche « Élément introuvable » sur un dossier :** c'est le partage
-Samba. Par défaut, il refuse les noms `._*`, `.DS_Store`, `Thumbs.db` et `icon?`
-(le `?` remplace un caractère). Un dossier nommé `icons` est donc refusé, et
-Windows affiche « fichier introuvable ». Le dossier du jeu s'appelle maintenant
-`icones` : la copie passe.
-
-Autre solution, si tu gardes une ancienne version : retire `icon?` de la liste
-`veto_files` dans la configuration de l'app **Samba share**, puis redémarre l'app.
-
-Vérifie que `petits-heros\game\icones` contient bien 3 fichiers PNG.
-
-**Si l'installation affiche `base name (${BUILD_FROM}) should not be blank` :**
-le dossier copié est une ancienne version. Supprime `local_apps\petits-heros`,
-copie la nouvelle archive, puis `Boutique → ⋮ → Recharger`. La nouvelle version
-fixe l'image de base dans le `Dockerfile` (`node:20-alpine`), donc cette erreur
-ne revient plus. Si une installation à moitié faite reste dans la liste, ouvre-la
-et choisis **Reconstruire**.
-
-Si l'erreur revient, copie avec PowerShell (plus fiable que l'Explorateur) :
-
-```powershell
-robocopy "C:\Users\<toi>\Téléchargements\petits-heros-addon\petits-heros" `
-         "\\<IP HA>\local_apps\petits-heros" /E /R:1 /W:1
-```
-
-Ouvre d'abord `\\<IP HA>\local_apps` dans l'Explorateur et entre le mot de passe
-Samba, sinon PowerShell ne peut pas écrire.
-
-> Nouveaux noms depuis 2026 : « modules complémentaires » devient **applications**
-> (`app`). Le mot **Marketplace** est autre chose : il installe des intégrations
-> de la communauté, pas des applications. Ne l'utilise pas ici.
-
-### Autre solution (Linux, macOS, WSL)
-
-```bash
-bash homeassistant/prepare-addon.sh
-```
-
-Le script est dans `homeassistant/`, pas à la racine du projet.
-Puis copie `homeassistant/petits-heros` dans le dossier `addons` de Home Assistant.
-
-> Sous Windows, `bash` lance WSL. Si WSL n'est pas installé, tu obtiens
-> `HCS_E_SERVICE_NOT_AVAILABLE`. N'installe rien : prends l'archive ci-dessus.
-
-Ensuite, installe **Petits Héros** dans la boutique des applications et démarre-le.
-
-Lien direct vers l'application Samba share :
-<https://my.home-assistant.io/redirect/supervisor_addon?addon=core_samba>
-
-Le jeu est alors sur `http://<IP de Home Assistant>:3000`.
+La marche à suivre est dans [INSTALLATION.md](../INSTALLATION.md), étape 1.
+L'usage de l'add-on est décrit dans [DOCS.md](petits-heros/DOCS.md).
 
 ## 2. Relier les téléphones
 
@@ -136,12 +61,14 @@ l'enfant ouvre un jeu surprise sur l'accueil : 2248, casse-briques ou la grenoui
 
 ## 4. Mettre à jour le jeu
 
-Copie les nouveaux fichiers du jeu dans `/share/petits-heros` (partage Samba « share »),
-puis redémarre l'add-on. Le dossier `/share` gagne sur la version de l'image.
+1. Change les fichiers du jeu et augmente `GAME_VERSION` dans `app.js`.
+2. Envoie-les sur la branche `main` de GitHub. Une action prépare l'add-on et lui
+   donne la même version que le jeu.
+3. Home Assistant propose la mise à jour, ou l'installe seul si « Mise à jour
+   automatique » est activée sur la page de l'add-on.
 
-Sans `/share`, recopie le dossier de l'add-on et clique **Reconstruire**.
-
-Le jeu se met à jour tout seul sur les téléphones au lancement suivant.
+Sans augmenter `GAME_VERSION`, Home Assistant ne voit pas de nouvelle version.
+La tablette et les téléphones reçoivent ensuite le jeu tout seuls.
 
 ## 5. Sur une tablette, sans wifi (FreeKiosk)
 
@@ -169,7 +96,7 @@ reçoit la nouvelle page et redémarre : nouveaux jeux et nouveaux dessins arriv
 sans recopier de fichier. Le contenu des exercices (`content.json`) et les réglages
 parent suivent le même chemin.
 
-Le fichier `content.json` (dans `petits-heros/game/`) donne les lettres, les mots
+Les mots se changent dans la page « Petits Héros » de Home Assistant. Le contenu donne les lettres, les mots
 des syllabes, les objets à compter et les objets du jeu « Les questions ». Une liste
 vide garde la liste du jeu.
 

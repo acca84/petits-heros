@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' }
+
+// Clé de signature : android/signature.properties (jamais dans un dépôt public).
+// Une mise à jour ne s'installe que si elle porte la même signature.
+def signature = new Properties()
+def signatureFile = rootProject.file('signature.properties')
+if (signatureFile.exists()) signatureFile.withInputStream { signature.load(it) }
+
+android {
+    namespace 'fr.petitsheros.kiosk'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'fr.petitsheros.kiosk'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (signatureFile.exists()) {
+                storeFile rootProject.file(signature['storeFile'])
+                storePassword signature['storePassword']
+                keyAlias signature['keyAlias']
+                keyPassword signature['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signatureFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildFeatures { buildConfig true }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'SetTextI18n', 'HardcodedText' }
+}
+
+// Le jeu livré dans l'APK est celui de l'addon : une seule source.
+def copyGame = tasks.register('copyGame', Copy) {
+    from rootProject.file('../homeassistant/petits-heros/www')
+    include 'petits-heros.html'
+    into 'src/main/assets/www'
+}
+tasks.named('preBuild') { dependsOn copyGame }

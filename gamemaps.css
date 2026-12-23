@@ -96,7 +96,7 @@
   position:relative;
   width:100%;
   max-width:760px;
-  height:clamp(180px, calc(var(--vh) - 380px), 68vh);
+  height:180px;height:clamp(180px, calc(var(--vh) - 380px), 68vh);
   border-radius:18px;
   overflow:hidden;
   background:#e6f0f8;
@@ -104,7 +104,7 @@
 }
 .gm-frame{
   position:absolute;
-  inset:0;
+  top:0;right:0;bottom:0;left:0;
   width:100%;
   height:100%;
   border:0;
@@ -113,7 +113,7 @@
 }
 .gm-loading{
   position:absolute;
-  inset:0;
+  top:0;right:0;bottom:0;left:0;
   z-index:2;
   display:flex;
   flex-direction:column;
@@ -139,3 +139,21 @@
   text-align:center;
   line-height:1.2;
 }
+
+.card-top{display:flex;width:100%;align-items:center;justify-content:space-between}
+.card-hero{position:absolute;top:.6rem;right:.7rem;width:62px;height:62px;z-index:1}
+.hero-mini{width:28px;height:28px}
+.card-heroname{font-size:.78rem;font-weight:800;color:#3b5f7c}
+.app-icon{width:52px;height:52px;border-radius:12px;object-fit:contain}
+.app-icon.small{width:32px;height:32px;border-radius:8px}
+.app-name{display:flex;align-items:center}
+.app-name .p-label{margin-left:.5rem}
+.app-list{display:grid;grid-template-columns:repeat(2,1fr);grid-gap:.4rem;margin-top:.6rem;max-height:320px;overflow:auto}
+.app-pick{
+  font:inherit;font-size:.9rem;text-align:left;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;background:#f4fbff;border:2px solid #cfe0ef;border-radius:12px;padding:.4rem .5rem;
+}
+.app-pick span{margin-left:.5rem}
+.ext-frame{width:100%;height:calc(100vh - 190px);height:calc(var(--vh) - 190px);border:0;border-radius:16px;background:#fff}
+.is-native .topbar{backdrop-filter:none;background:rgba(255,255,255,.93)}
+.is-native .gm-gps-btn,.is-native .hint{display:none!important}

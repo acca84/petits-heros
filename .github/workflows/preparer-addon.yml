@@ -14,12 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Construire le dossier de l'add-on
-        run: |
-          bash homeassistant/prepare-addon.sh
-          version=$(sed -n "s/^const GAME_VERSION = '\([^']*\)'.*/\1/p" app.js)
-          if [ -n "$version" ]; then
-            sed -i "s/^version: .*/version: \"$version\"/" homeassistant/petits-heros/config.yaml
-          fi
+        run: bash homeassistant/prepare-addon.sh
       - name: Envoyer les fichiers à GitHub
         run: |
           git config user.name "Freebuff"

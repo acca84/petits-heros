@@ -1,0 +1,9 @@
+<resources>
+    <style name="Kiosk" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/holo_blue_light</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    <style name="Setup" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#2374CF</item>
+    </style>
+</resources>

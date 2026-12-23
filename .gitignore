@@ -1,3 +1,14 @@
 /freebuff-sites-build/
 /data/
 /petits-heros-addon.zip
+# clé de signature de l'application : ne jamais la publier
+signature.*
+*.p12
+*.jks
+*.keystore
+.gradle/
+local.properties
+/android/build/
+/android/app/build/
+/android/app/src/main/assets/www/
+__pycache__/

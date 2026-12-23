@@ -506,10 +506,6 @@ const suitesGame = {
   }
 };
 
-HEROES.oeil = { cap: '#e056a0', scarf: '#b93c80' };
-HEROES.couleurs = { cap: '#4dd0e1', scarf: '#26a8ba' };
-HEROES.perles = { cap: '#d9a400', scarf: '#a87c00' };
-HEROES.suites = { cap: '#7e57c2', scarf: '#5e3a9e' };
 
 GAMES.push(oeilGame, couleursGame, perlesGame, suitesGame);
 renderHome();

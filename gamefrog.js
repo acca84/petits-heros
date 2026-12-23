@@ -416,7 +416,6 @@ const gameFrog = {
   }
 };
 
-HEROES['frog'] = { cap: '#43b85a', scarf: '#2c8c3f' };
 
 FUN_GAMES.push(gameFrog);
 renderHome();

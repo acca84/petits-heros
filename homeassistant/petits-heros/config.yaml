@@ -1,21 +1,23 @@
 name: Petits Héros
-version: "1.7.0"
+version: "1.8.0"
 slug: petits_heros
-description: Jeu éducatif et réglages parentaux (petit serveur partagé)
+url: https://github.com/acca84/petits-heros
+description: Met à jour le jeu, les jeux ajoutés, les images et l'application de la tablette
 arch:
   - aarch64
   - amd64
-  - armv7
 init: false
 startup: application
 boot: auto
-map:
-  - share:ro
 ports:
-  "3000/tcp": 3000
+  3100/tcp: 3100
+  3000/tcp: 3000
 ports_description:
-  "3000/tcp": Jeu et réglages de la famille (HTTP)
-build_from:
-  aarch64: node:20-alpine
-  amd64: node:20-alpine
-  armv7: node:20-alpine
+  3100/tcp: Serveur joint par la tablette et les téléphones
+  3000/tcp: Ancienne adresse du jeu (téléphones, capteurs)
+watchdog: http://[HOST]:[PORT:3100]/api/ping
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_icon: mdi:paw
+panel_title: Petits Héros

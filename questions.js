@@ -388,7 +388,6 @@ const questionsGame = {
   }
 };
 
-HEROES.questions = { cap: '#2bb3c0', scarf: '#178a95' };
 
 GAMES.push(questionsGame);
 renderHome();
